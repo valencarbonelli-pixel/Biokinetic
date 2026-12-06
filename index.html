@@ -3,84 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#ffffff">
 <title>Biokinetic</title>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#0f1115;--mut:#6b7280;--line:#e6e8ec;--acc:#c6ff3d;--accd:#4d7c0f;--dark:#0b0d10;--ok:#15803d;--bad:#dc2626;--mov:#0ea5e9;--act:#f59e0b;--pri:#65a30d}
+:root{--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e8edf3;--blue:#2563eb;--green:#10b981;--acc:#34d399;--dark:#0f172a;--ok:#059669;--bad:#dc2626;--mov:#10b981;--act:#06b6d4;--pri:#2563eb}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--dark);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
-.brand{font-weight:800;font-size:19px;letter-spacing:.14em;cursor:pointer}
-.brand span{color:var(--acc)}
-nav{display:flex;gap:4px;flex:1}
-nav a{color:#9ca3af;text-decoration:none;padding:7px 12px;border-radius:99px;font-weight:600;font-size:15px}
-nav a.on{background:var(--acc);color:var(--dark)}
-#sync{font-size:11px;color:#9ca3af}
-main{max-width:920px;margin:0 auto;padding:14px}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
-h2.t{margin:4px 0 12px;font-size:22px}
-button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;background:var(--dark);color:var(--acc);cursor:pointer}
-button.acc{background:var(--acc);color:var(--dark)}
-button.sec{background:#e9ebef;color:var(--ink)}
-button.bad{background:var(--bad);color:#fff}
-button.ok{background:var(--ok);color:#fff}
-button.sm{padding:5px 10px;font-size:14px}
-button.ghost{background:transparent;color:#fff;padding:6px 10px}
-input,textarea,select{font:inherit;width:100%;padding:9px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:var(--ink)}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);border-color:var(--dark)}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;letter-spacing:.16em;cursor:pointer;color:var(--blue)}
+.brand span{color:var(--green)}
+nav{display:flex;gap:2px;flex:1}
+nav a{color:var(--mut);text-decoration:none;padding:7px 13px;border-radius:99px;font-weight:600;font-size:15px}
+nav a:hover{background:#f1f5f9}
+nav a.on{background:#eff6ff;color:var(--blue)}
+#sync{font-size:11px;color:var(--mut)}
+main{max-width:920px;margin:0 auto;padding:16px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h2.t{margin:6px 0 14px;font-size:24px;font-weight:700;letter-spacing:-.01em}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:9px 16px;background:var(--blue);color:#fff;cursor:pointer;transition:opacity .15s}
+button:hover{opacity:.9}
+button.acc{background:var(--blue);color:#fff}
+button.sec{background:#eef2f7;color:var(--ink)}
+button.bad{background:#fee2e2;color:#b91c1c}
+button.ok{background:var(--green);color:#fff}
+button.sm{padding:6px 12px;font-size:14px;border-radius:10px}
+button.ghost{background:transparent;color:var(--mut);padding:6px 10px;font-size:20px}
+input,textarea,select{font:inherit;width:100%;padding:10px 12px;border:1px solid #dbe2ea;border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
 textarea{min-height:70px;resize:vertical}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>.grow,.grow{flex:1;min-width:120px}
-.alumno{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
-.alumno:hover{box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.av{width:42px;height:42px;border-radius:50%;background:var(--dark);color:var(--acc);display:grid;place-items:center;font-weight:800;letter-spacing:.04em;flex:none}
+.alumno{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:border-color .15s}
+.alumno:hover{border-color:#bfdbfe}
+.av{width:42px;height:42px;border-radius:50%;background:#eff6ff;color:var(--blue);display:grid;place-items:center;font-weight:700;letter-spacing:.03em;flex:none}
 .alumno .n{flex:1;min-width:0}
 .alumno small,.sub{color:var(--mut);font-size:13px}
 .badge{border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;border:0;cursor:pointer}
-.badge.pag{background:#dcfce7;color:#166534}
-.badge.pen{background:#fee2e2;color:#991b1b}
+.badge.pag{background:#d1fae5;color:#047857}
+.badge.pen{background:#fff1e6;color:#c2410c}
 .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
-.tabs button{background:#e9ebef;color:var(--ink);white-space:nowrap;border-radius:99px}
-.tabs button.on{background:var(--dark);color:var(--acc)}
-.bloque{border-left:5px solid var(--c)}
-.bloque h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
-.b-movilidad{--c:var(--mov)}.b-activacion{--c:var(--act)}.b-principal{--c:var(--pri)}
-.ex{border-top:1px solid var(--line);padding:8px 0}
-.ex .f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px}
+.tabs button{background:#eef2f7;color:var(--mut);white-space:nowrap;border-radius:99px}
+.tabs button.on{background:var(--blue);color:#fff}
+.bloque{border-left:4px solid var(--c)}
+.bloque h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--c)}
+.b-movilidad{--c:var(--mov)}.b-activacion{--c:var(--act)}.b-potencia{--c:var(--pri)}.b-auxiliares{--c:#6366f1}
+.ex{border-top:1px solid var(--line);padding:10px 0}
+.ex .f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
 .ex .f2{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:6px;align-items:center}
 .lbl{font-size:11px;color:var(--mut)}
 .prog{font-size:13px;color:var(--ok);font-weight:700}
-@media(max-width:560px){.ex .f{grid-template-columns:1fr 1fr 1fr}.ex .f>:first-child{grid-column:1/-1}.brand{font-size:16px}}
+@media(max-width:560px){.ex .f{grid-template-columns:1fr 1fr 1fr}.ex .f>:first-child{grid-column:1/-1}.brand{font-size:16px}nav{order:5;flex-basis:100%;overflow-x:auto}nav a{padding:6px 12px;font-size:14px}#sync{margin-left:auto}}
 .meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.mes{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.mes{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
 .cnt{background:var(--c);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:6px;letter-spacing:0}
 .rx{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .rx:first-of-type{border-top:0}
-.num{width:30px;height:30px;border-radius:50%;background:#eef0f3;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.num{width:30px;height:30px;border-radius:50%;background:#eff6ff;color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
 .rn{font-weight:700;font-size:17px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.chips span{background:#eef0f3;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.chips span{background:#f1f5f9;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;color:#334155}
 .rnote{color:var(--mut);font-size:14px;margin-top:4px;font-style:italic}
 .rkg{text-align:right;flex:none}
-.rkg b{font-size:26px;line-height:1}
+.rkg b{font-size:26px;line-height:1;color:var(--blue)}
 .rkg small{color:var(--mut);margin-left:2px}
-.exi{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.exi{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
-.dot.movilidad{--c:var(--mov)}.dot.activacion{--c:var(--act)}.dot.principal{--c:var(--pri)}
-.gh{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 0 2px;font-weight:700}
-dialog{border:0;border-radius:16px;max-width:460px;width:94%;padding:16px;max-height:90vh}
-dialog::backdrop{background:rgba(0,0,0,.55)}
+.dot.movilidad{--c:var(--mov)}.dot.activacion{--c:var(--act)}.dot.potencia{--c:var(--pri)}.dot.auxiliares{--c:#6366f1}
+.tag{background:#f1f5f9;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:6px;color:#475569}
+summary{cursor:pointer;font-weight:700}
+.gh{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);margin:16px 0 2px;font-weight:700}
+dialog{border:0;border-radius:20px;max-width:460px;width:94%;padding:18px;max-height:90vh;box-shadow:0 20px 50px rgba(15,23,42,.25)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
-.hero{background:var(--dark);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px;display:flex;gap:16px;flex-wrap:wrap}
-.hero b{display:block;font-size:26px;color:var(--acc)}
-.hero span{font-size:13px;color:#9ca3af}
+.hero{background:linear-gradient(135deg,#2563eb,#10b981);color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:12px;display:flex;gap:28px;flex-wrap:wrap}
+.hero b{display:block;font-size:28px;color:#fff;line-height:1.1}
+.hero span{font-size:13px;color:rgba(255,255,255,.85)}
 #print{display:none}
 @media print{
   body{background:#fff}
   header,main,dialog{display:none!important}
   #print{display:block;font-size:12px}
-  #print .pb{font-weight:800;letter-spacing:.14em;font-size:13px;border-bottom:3px solid #111;padding-bottom:4px;margin-bottom:8px}
+  #print .pb{font-weight:800;letter-spacing:.14em;font-size:13px;border-bottom:3px solid #2563eb;padding-bottom:4px;margin-bottom:8px;color:#2563eb}
   #print h1{margin:0 0 4px;font-size:20px}
   #print h2{margin:16px 0 4px;font-size:15px;border-bottom:2px solid #111;padding-bottom:2px}
   #print h3{margin:10px 0 3px;font-size:13px;text-transform:uppercase}
@@ -94,20 +98,22 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <body>
 <header>
   <div class="brand" onclick="location.hash=''">BIO<span>KINETIC</span></div>
-  <nav><a href="#" id="nav_a">Alumnos</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/ejercicios" id="nav_e">Ejercicios</a></nav>
+  <nav><a href="#" id="nav_a">Alumnos</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/ejercicios" id="nav_e">Ejercicios</a><a href="#/glosario" id="nav_p">Glosario</a></nav>
   <span id="sync"></span>
-  <button class="ghost" onclick="menu.showModal()">⋯</button>
+  <button class="ghost" onclick="abrirMenu()">⋯</button>
 </header>
 <main id="app"></main>
 <div id="print"></div>
 
 <dialog id="menu">
   <h3 style="margin-top:0">Copia de seguridad</h3>
-  <p style="font-size:14px;color:#6b7280">Descargá una copia de todos tus datos de vez en cuando, por las dudas.</p>
+  <p style="font-size:14px;color:#6b7280;margin-bottom:4px">Descargá una copia de todos tus datos de vez en cuando, por las dudas.</p>
+  <p id="lastbk" style="font-size:13px;font-weight:700;margin-top:0"></p>
   <div class="row"><button onclick="exportJSON()">⬇ Descargar copia</button>
   <button class="sec" onclick="document.getElementById('imp').click()">⬆ Cargar copia</button></div>
   <input type="file" id="imp" accept=".json" hidden onchange="importJSON(this)">
   <div class="row" style="margin-top:14px"><button class="sec" onclick="menu.close()">Cerrar</button>
+  <button class="sec" id="btnPap" onclick="abrirPapelera()">🗑 Papelera</button>
   <button class="sec" id="btnOut" onclick="logout()" hidden>Cerrar sesión</button></div>
 </dialog>
 <dialog id="dlg"></dialog>
@@ -115,9 +121,15 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <script>
 const KEY='gym_v1';
 let S=JSON.parse(localStorage.getItem(KEY)||'{"alumnos":[]}');
-const norm=()=>{S.alumnos=S.alumnos||[];S.ejercicios=S.ejercicios||[]};
-norm();
-let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdia:0,q:'',rq:'',eb:'todos',eq:''};
+const norm=()=>{
+  const K=['movilidad','activacion','potencia','auxiliares'];
+  S.alumnos=S.alumnos||[];S.ejercicios=S.ejercicios||[];S.glosario=S.glosario||[];S.papelera=S.papelera||[];
+  S.ejercicios.forEach(e=>{if(e.bloque==='principal')e.bloque='potencia'});
+  S.alumnos.forEach(a=>{a.pagos=a.pagos||{};a.rutina=a.rutina||{dias:[{nombre:'Día 1'}]};
+    a.rutina.dias.forEach(d=>{if(d.principal){d.potencia=(d.potencia||[]).concat(d.principal);delete d.principal}K.forEach(k=>d[k]=d[k]||[])})});
+  const lim=Date.now()-30*864e5;S.papelera=S.papelera.filter(a=>(a._del||0)>lim);
+};
+let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdia:0,q:'',rq:'',eb:'todos',eq:'',gq:''};
 
 /* ====== SINCRONIZACIÓN (Firebase) ====== */
 const FIREBASE_CONFIG = {apiKey:"AIzaSyA3YJOcTKxBrxPW2WcKJB7FKgrLvpvh8KI",authDomain:"gimnasio-65b21.firebaseapp.com",projectId:"gimnasio-65b21",storageBucket:"gimnasio-65b21.firebasestorage.app",messagingSenderId:"716908198881",appId:"1:716908198881:web:d31ea4ee3ef59a9963b0a0"};
@@ -153,7 +165,8 @@ async function initCloud(){
           const remote=JSON.parse(snap.data().json);
           if(JSON.stringify(remote)!==JSON.stringify(S)){
             localStorage.setItem(KEY+'_backup',JSON.stringify(S));
-            S=remote;norm();localStorage.setItem(KEY,JSON.stringify(S));
+            const before=JSON.stringify(remote);S=remote;norm();localStorage.setItem(KEY,JSON.stringify(S));
+            if(JSON.stringify(S)!==before)push();
             const a=document.activeElement;
             if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&document.getElementById('app').contains(a)))route();
           }
@@ -190,18 +203,20 @@ const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','
 const mesName=k=>{const[y,m]=k.split('-');return MESES[m-1]+' '+y};
 const hoy=()=>new Date().toISOString().slice(0,10);
 const fdate=s=>s.split('-').reverse().join('/');
-const BLOQUES=[['movilidad','Movilidad'],['activacion','Activación'],['principal','Entrenamiento principal']];
+const BLOQUES=[['movilidad','Movilidad'],['activacion','Activación'],['potencia','Potencia-Fuerza'],['auxiliares','Auxiliares']];
 const BN=Object.fromEntries(BLOQUES);
 const get=id=>S.alumnos.find(a=>a.id===id);
-const nuevaRutina=()=>({dias:[{nombre:'Día 1',movilidad:[],activacion:[],principal:[]}]});
+const diaVacio=n=>({nombre:n,movilidad:[],activacion:[],potencia:[],auxiliares:[]});
+const nuevaRutina=()=>({dias:[diaVacio('Día 1')]});
 const pagado=a=>!!a.pagos[mesKey()];
 
 function route(){
   const h=location.hash;
-  const sec=h.startsWith('#/ejercicios')?'e':(h.startsWith('#/rutinas')||h.startsWith('#/r/'))?'r':'a';
-  ['a','r','e'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');
+  const sec=h.startsWith('#/ejercicios')?'e':h.startsWith('#/glosario')?'p':(h.startsWith('#/rutinas')||h.startsWith('#/r/'))?'r':'a';
+  ['a','r','e','p'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');
   if(FIREBASE_CONFIG&&!cloud.user)return renderLogin();
   if(h.startsWith('#/ejercicios'))return renderEjercicios();
+  if(h.startsWith('#/glosario'))return renderGlosario();
   if(h.startsWith('#/rutinas'))return renderRutinas();
   const r=h.match(/^#\/r\/(\w+)/);
   if(r){const al=get(r[1]);return al?renderRutinaVista(al):renderRutinas()}
@@ -226,7 +241,7 @@ function renderRutinaVista(a){
   document.getElementById('app').innerHTML=`
   <div class="row" style="margin-bottom:10px"><button class="sec sm" onclick="location.hash='#/rutinas'">← Rutinas</button>
     <div class="grow"></div><button class="sec sm" onclick="location.hash='#/a/${a.id}/rutina'">✏️ Editar en Alumnos</button></div>
-  <div class="hero" style="align-items:center"><div class="av" style="background:var(--acc);color:var(--dark);width:52px;height:52px">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
+  <div class="hero" style="align-items:center"><div class="av" style="background:rgba(255,255,255,.2);color:#fff;width:52px;height:52px">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
     <div class="grow"><b style="font-size:22px;color:#fff">${esc(a.nombre)} ${esc(a.apellido)}</b>
     <span>${a.objetivos?'🎯 '+esc(a.objetivos).slice(0,80):'Rutina de entrenamiento'}</span></div></div>
   <div class="tabs">${R.dias.map((x,i)=>`<button class="${i===ui.rdia?'on':''}" onclick="ui.rdia=${i};route()">${esc(x.nombre)}</button>`).join('')}</div>
@@ -240,7 +255,7 @@ function renderRutinas(){
   const q=ui.rq.toLowerCase();
   const lista=S.alumnos.filter(a=>(a.nombre+' '+a.apellido).toLowerCase().includes(q))
     .sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre));
-  const cuenta=a=>a.rutina.dias.reduce((n,d)=>n+d.movilidad.length+d.activacion.length+d.principal.length,0);
+  const cuenta=a=>a.rutina.dias.reduce((n,d)=>n+BLOQUES.reduce((m,[b])=>m+d[b].length,0),0);
   document.getElementById('app').innerHTML=`
   <h2 class="t">Rutinas</h2>
   <div class="card"><input id="rq" placeholder="Buscar alumno…" value="${esc(ui.rq)}"></div>
@@ -260,9 +275,10 @@ function renderLista(){
     .sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre));
   const pend=S.alumnos.filter(a=>!pagado(a)).length;
   document.getElementById('app').innerHTML=`
+  ${bannerCopia()}
   <div class="hero"><div><b>${S.alumnos.length}</b><span>alumnos</span></div>
     <div><b>${S.alumnos.length-pend}</b><span>pagaron ${mesName(mesKey())}</span></div>
-    <div><b style="color:#fca5a5">${pend}</b><span>pendientes</span></div></div>
+    <div><b>${pend}</b><span>pendientes</span></div></div>
   <div class="card"><div class="row"><input class="grow" id="q" placeholder="Buscar alumno…" value="${esc(ui.q)}">
     <button class="acc" onclick="formAlumno()">+ Nuevo alumno</button></div></div>
   ${lista.length?lista.map(a=>`
@@ -324,7 +340,41 @@ function tabDatos(a){
 }
 function borrarAlumno(id){
   const a=get(id);
-  if(confirm(`¿Eliminar a ${a.nombre} ${a.apellido}? No se puede deshacer.`)){S.alumnos=S.alumnos.filter(x=>x.id!==id);save();location.hash=''}
+  if(confirm(`¿Eliminar a ${a.nombre} ${a.apellido}?\nVa a la papelera 30 días (⋯ → Papelera) y desde ahí lo podés restaurar.`)){
+    S.papelera.push({...a,_del:Date.now()});S.alumnos=S.alumnos.filter(x=>x.id!==id);save();location.hash='';route()}
+}
+/* ====== COPIA DE SEGURIDAD Y PAPELERA ====== */
+function diasDesdeCopia(){const t=+localStorage.getItem('gym_bk')||0;return t?Math.floor((Date.now()-t)/864e5):null}
+function bannerCopia(){
+  if(!S.alumnos.length)return '';
+  const d=diasDesdeCopia();
+  if(d!==null&&d<7)return '';
+  if(Date.now()<(+localStorage.getItem('gym_bk_snooze')||0))return '';
+  return `<div class="card" style="background:#fffbeb;border:1px solid #fcd34d"><b>💾 ${d===null?'Todavía no descargaste ninguna copia de seguridad.':'Hace '+d+' días que no descargás una copia de seguridad.'}</b>
+  <div class="sub" style="margin:4px 0 10px">Es un archivo con todos tus alumnos, rutinas y ejercicios, por las dudas.</div>
+  <div class="row"><button class="acc sm" onclick="exportJSON()">Descargar ahora</button><button class="sec sm" onclick="posponerCopia()">Recordarme mañana</button></div></div>`;
+}
+function posponerCopia(){localStorage.setItem('gym_bk_snooze',Date.now()+864e5);route()}
+function abrirMenu(){
+  const d=diasDesdeCopia();
+  document.getElementById('lastbk').textContent=d===null?'Última copia: todavía ninguna':'Última copia: '+(d===0?'hoy':'hace '+d+(d===1?' día':' días'));
+  document.getElementById('btnPap').textContent='🗑 Papelera ('+S.papelera.length+')';
+  menu.showModal();
+}
+function abrirPapelera(){menu.close();dlg.onclose=null;drawPapelera();dlg.showModal()}
+function drawPapelera(){
+  const l=[...S.papelera].sort((a,b)=>b._del-a._del);
+  dlg.innerHTML=`<h3 style="margin-top:0">🗑 Papelera</h3><p class="sub">Los alumnos eliminados se guardan 30 días y después se borran solos.</p>
+  ${l.length?l.map(a=>`<div class="exi"><div class="grow"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b><div class="sub">eliminado hace ${Math.floor((Date.now()-a._del)/864e5)} días</div></div>
+  <button class="acc sm" onclick="restaurar('${a.id}')">Restaurar</button><button class="sec sm" onclick="borrarDef('${a.id}')">🗑</button></div>`).join(''):'<div class="empty">La papelera está vacía.</div>'}
+  <div class="row" style="margin-top:12px"><button class="sec" onclick="dlg.close()">Cerrar</button></div>`;
+}
+function restaurar(id){
+  const a=S.papelera.find(x=>x.id===id);if(!a)return;
+  delete a._del;S.papelera=S.papelera.filter(x=>x.id!==id);S.alumnos.push(a);norm();save();drawPapelera();
+}
+function borrarDef(id){
+  if(confirm('¿Borrar definitivamente? Esto no se puede deshacer.')){S.papelera=S.papelera.filter(x=>x.id!==id);save();drawPapelera()}
 }
 function tabPagos(a){
   const ms=[];const d=new Date();d.setDate(1);
@@ -407,7 +457,7 @@ function verHist(aid,b,id){
   <div class="row" style="margin-top:12px"><button class="sec" onclick="dlg.close()">Cerrar</button></div>`;
   dlg.showModal();
 }
-function addDia(aid){const a=get(aid);a.rutina.dias.push({nombre:'Día '+(a.rutina.dias.length+1),movilidad:[],activacion:[],principal:[]});ui.dia=a.rutina.dias.length-1;save();route()}
+function addDia(aid){const a=get(aid);a.rutina.dias.push(diaVacio('Día '+(a.rutina.dias.length+1)));ui.dia=a.rutina.dias.length-1;save();route()}
 function renDia(aid,v){dayOf(get(aid)).nombre=v.trim()||'Día';save();route()}
 function delDia(aid){if(!confirm('¿Borrar este día de la rutina?'))return;const a=get(aid);a.rutina.dias.splice(ui.dia,1);ui.dia=0;save();route()}
 function dupDia(aid){
@@ -432,7 +482,7 @@ function drawPick(){
   const p=ui.pick,q=p.q.toLowerCase();
   const lista=S.ejercicios.filter(e=>(p.all||e.bloque===p.b)&&e.nombre.toLowerCase().includes(q)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
   document.getElementById('pk_list').innerHTML=lista.length?lista.map(e=>`<div class="exi">
-    <span class="dot ${e.bloque}"></span><div class="grow"><b>${esc(e.nombre)}</b><div class="sub">${[e.series&&e.reps?e.series+' x '+e.reps:(e.series||e.reps),e.notas].filter(Boolean).map(esc).join(' · ')}</div></div>
+    <span class="dot ${e.bloque}"></span><div class="grow"><b>${esc(e.nombre)}</b>${e.grupo?`<span class="tag">${esc(e.grupo)}</span>`:''}<div class="sub">${[e.series&&e.reps?e.series+' x '+e.reps:(e.series||e.reps),e.notas].filter(Boolean).map(esc).join(' · ')}</div></div>
     <button class="${p.added[e.id]?'ok':'acc'} sm" onclick="addFromLib('${e.id}')">${p.added[e.id]?'✓ '+p.added[e.id]:'+ Agregar'}</button></div>`).join('')
     :`<div class="empty">${S.ejercicios.length?'No hay ejercicios con ese nombre en este bloque.':'Todavía no cargaste ejercicios.'}<br><br><button class="sec sm" onclick="dlg.close();location.hash='#/ejercicios'">Ir a Ejercicios</button></div>`;
 }
@@ -446,9 +496,9 @@ function addFromLib(id){
 function renderEjercicios(){
   const q=ui.eq.toLowerCase();
   const todos=S.ejercicios;
-  const lista=todos.filter(e=>(ui.eb==='todos'||e.bloque===ui.eb)&&e.nombre.toLowerCase().includes(q)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  const lista=todos.filter(e=>(ui.eb==='todos'||e.bloque===ui.eb)&&(e.nombre+' '+(e.grupo||'')).toLowerCase().includes(q)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const cnt=b=>todos.filter(e=>b==='todos'||e.bloque===b).length;
-  const item=e=>`<div class="exi"><span class="dot ${e.bloque}"></span><div class="grow"><b>${esc(e.nombre)}</b>
+  const item=e=>`<div class="exi"><span class="dot ${e.bloque}"></span><div class="grow"><b>${esc(e.nombre)}</b>${e.grupo?`<span class="tag">${esc(e.grupo)}</span>`:''}
     <div class="sub">${[e.series&&e.reps?e.series+' x '+e.reps:(e.series||e.reps),e.notas].filter(Boolean).map(esc).join(' · ')||'—'}</div></div>
     <button class="sec sm" onclick="formEjercicio('${e.id}')">Editar</button><button class="sec sm" onclick="borrarEj('${e.id}')">🗑</button></div>`;
   let cuerpo;
@@ -461,15 +511,18 @@ function renderEjercicios(){
     <button class="acc" onclick="formEjercicio('')">+ Nuevo ejercicio</button></div>
     <div class="tabs" style="margin:12px 0 0">${[['todos','Todos'],...BLOQUES].map(([b,l])=>`<button class="${ui.eb===b?'on':''}" onclick="ui.eb='${b}';renderEjercicios()">${l} (${cnt(b)})</button>`).join('')}</div></div>
   <div class="card">${cuerpo}
-    ${todos.length?'':`<div class="row" style="justify-content:center"><button class="sec sm" onclick="cargarEjemplos()">Cargar ejercicios de ejemplo</button></div>`}</div>`;
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="sec sm" onclick="cargarPool()">${todos.length?'+ Agregar los ejercicios sugeridos que falten':'Cargar pool de ejercicios sugeridos'}</button></div></div>`;
   document.getElementById('eq').oninput=e=>{ui.eq=e.target.value;const p=e.target.selectionStart;renderEjercicios();const n=document.getElementById('eq');n.focus();n.setSelectionRange(p,p)};
 }
 function formEjercicio(id){
-  const e=id?S.ejercicios.find(x=>x.id===id):{nombre:'',bloque:ui.eb==='todos'?'movilidad':ui.eb,series:'',reps:'',notas:''};
+  const e=id?S.ejercicios.find(x=>x.id===id):{nombre:'',bloque:ui.eb==='todos'?'movilidad':ui.eb,grupo:'',series:'',reps:'',notas:''};
+  const grupos=[...new Set(S.ejercicios.map(x=>x.grupo).filter(Boolean))];
   dlg.onclose=null;
   dlg.innerHTML=`<h3 style="margin-top:0">${id?'Editar':'Nuevo'} ejercicio</h3>
   <label>Nombre</label><input id="e_nombre" value="${esc(e.nombre)}" placeholder="Ej: 90-90 de cadera">
   <label>Bloque</label><select id="e_bloque">${BLOQUES.map(([b,l])=>`<option value="${b}" ${e.bloque===b?'selected':''}>${l}</option>`).join('')}</select>
+  <label>Grupo / zona (opcional)</label><input id="e_grupo" list="dl_grupos" value="${esc(e.grupo||'')}" placeholder="Ej: Cadera, Core, Tren superior…">
+  <datalist id="dl_grupos">${grupos.map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
   <div class="row"><div class="grow"><label>Series (sugerido)</label><input id="e_series" value="${esc(e.series)}" inputmode="numeric"></div>
   <div class="grow"><label>Reps / tiempo (sugerido)</label><input id="e_reps" value="${esc(e.reps)}" placeholder="10 o 30s"></div></div>
   <label>Notas (sugeridas)</label><input id="e_notas" value="${esc(e.notas)}" placeholder="Tempo, descanso, indicaciones…">
@@ -479,7 +532,7 @@ function formEjercicio(id){
 function guardarEj(id){
   const v=k=>document.getElementById('e_'+k).value.trim();
   if(!v('nombre'))return alert('Poné el nombre del ejercicio');
-  const d={nombre:v('nombre'),bloque:v('bloque'),series:v('series'),reps:v('reps'),notas:v('notas')};
+  const d={nombre:v('nombre'),bloque:v('bloque'),grupo:v('grupo'),series:v('series'),reps:v('reps'),notas:v('notas')};
   if(id)Object.assign(S.ejercicios.find(x=>x.id===id),d);else S.ejercicios.push({id:uid(),...d});
   save();dlg.close();route();
 }
@@ -487,12 +540,89 @@ function borrarEj(id){
   const e=S.ejercicios.find(x=>x.id===id);
   if(confirm(`¿Borrar “${e.nombre}” de tu biblioteca?\nLas rutinas que ya lo tienen no cambian.`)){S.ejercicios=S.ejercicios.filter(x=>x.id!==id);save();route()}
 }
-function cargarEjemplos(){
-  const ej=[['movilidad','90-90 de cadera','2','8 por lado'],['movilidad','Gato-camello','2','10'],['movilidad','Rotación torácica en cuadrupedia','2','8 por lado'],['movilidad','Movilidad de tobillo en pared','2','10 por lado'],
-  ['activacion','Puente de glúteo','2','12'],['activacion','Bird dog','2','8 por lado'],['activacion','Clamshell con banda','2','12 por lado'],['activacion','Plancha','2','30s'],
-  ['principal','Sentadilla','4','8'],['principal','Peso muerto rumano','3','10'],['principal','Press de banca','4','8'],['principal','Remo con mancuerna','3','10']];
-  ej.forEach(([bloque,nombre,series,reps])=>S.ejercicios.push({id:uid(),bloque,nombre,series,reps,notas:''}));
+/* Pool sugerido: "nombre|series|reps" (si falta series/reps se usa el valor por defecto del bloque) */
+const POOL={
+ movilidad:{d:['2','8 por lado'],g:{
+  "Cadera":["90-90 de cadera","Estiramiento de psoas en rodilla|2|30s por lado","Paloma (pigeon)|2|30s por lado","Círculos de cadera en cuadrupedia|2|10 por lado","Sentadilla profunda con pausa|2|30s","World's greatest stretch|2|5 por lado"],
+  "Columna torácica":["Gato-camello|2|10","Rotación torácica en cuadrupedia","Apertura de libro (open book)","Thread the needle","Extensión torácica sobre foam roller|2|10"],
+  "Hombro y escápula":["Wall slides|2|10","Pass-through con palo o banda|2|10","Sleeper stretch|2|30s por lado","Movilidad escapular en cuadrupedia|2|10"],
+  "Tobillo y pie":["Movilidad de tobillo en pared|2|10 por lado","Estiramiento de gemelo en pared|2|30s por lado","Movilidad de dedos y pie|1|10 por lado"],
+  "Isquios y espalda baja":["Estiramiento de isquios con banda|2|30s por lado","Postura del niño|2|30s","Cobra|2|20s","Rotación lumbar en decúbito|2|10 por lado"],
+  "Recovery":["Foam roller cuádriceps|1|60s por lado","Foam roller glúteos|1|60s por lado","Foam roller dorsal|1|60s","Masaje de pie con pelota|1|60s por lado","Respiración diafragmática 90/90|1|10 respiraciones","Caminata o bici suave|1|10 min"]}},
+ activacion:{d:['2','10'],g:{
+  "Core":["Dead bug|2|8 por lado","Bird dog|2|8 por lado","Plancha frontal|2|30s","Plancha lateral|2|20s por lado","Pallof press|2|10 por lado","Hollow hold|2|20s","Crunch inverso|2|10","Bear crawl|2|20s"],
+  "Parte principal · Glúteo y cadera":["Puente de glúteo|2|12","Puente de glúteo a una pierna|2|8 por lado","Clamshell con banda|2|12 por lado","Monster walk|2|10 pasos por lado","Fire hydrant con banda|2|12 por lado","Abducción de cadera acostado|2|12 por lado"],
+  "Parte principal · Hombro y escápula":["Band pull-apart|2|15","Y-T-W en el suelo|2|8 de cada uno","Face pull con banda|2|15","Push-up plus (serrato)|2|10","Rotación externa con banda|2|12 por lado"],
+  "Parte principal · Piernas y salto":["Elevación de talones lenta|2|12","Sentadilla isométrica en pared|2|30s","Pogo jumps|2|10","Sentadilla goblet liviana|2|8","Peso muerto rumano con palo|2|8"]}},
+ potencia:{d:['4','5'],g:{
+  "Fuerza · Tren inferior":["Sentadilla trasera|4|5","Sentadilla frontal|4|5","Peso muerto convencional|4|4","Peso muerto sumo|4|4","Peso muerto con trap bar|4|5","Hip thrust con barra|4|6"],
+  "Fuerza · Tren superior":["Press de banca|4|5","Press inclinado con mancuernas|4|6","Press militar de pie|4|5","Dominadas|4|5","Remo con barra|4|6","Fondos con lastre|4|6"],
+  "Potencia":["Salto al cajón|4|4","Salto con contramovimiento (CMJ)|4|5","Salto largo (broad jump)|4|4","Kettlebell swing|4|10","Cargada de potencia (power clean)|5|3","Push press|4|4","Lanzamiento de medicine ball al pecho|4|5","Slam ball|4|6","Sentadilla con salto|4|5","Salto con trap bar|4|4"]}},
+ auxiliares:{d:['3','10-12'],g:{
+  "Tren inferior":["Zancada búlgara|3|8 por pierna","Zancada caminando|3|10 por pierna","Step up|3|10 por pierna","Prensa 45°|3|10","Curl femoral acostado|3|12","Curl nórdico|3|6","Extensión de cuádriceps|3|12","Elevación de talones de pie|3|15","Hiperextensiones|3|12","Abducción en máquina|3|15"],
+  "Tren superior · Empuje":["Press con mancuernas sentado|3|10","Elevaciones laterales|3|12","Aperturas con mancuernas|3|12","Flexiones de brazos|3|12","Extensión de tríceps en polea|3|12"],
+  "Tren superior · Tirón":["Jalón al pecho|3|10","Remo en polea baja|3|10","Remo con mancuerna|3|10 por lado","Remo invertido|3|10","Curl de bíceps|3|12","Curl martillo|3|12","Face pull en polea|3|15"],
+  "Core y transporte":["Farmer walk|3|30 m","Plancha con carga|3|30s","Rueda abdominal|3|8","Leñador en polea|3|10 por lado","Elevación de piernas colgado|3|10"]}}
+};
+function cargarPool(){
+  const ex=new Set(S.ejercicios.map(e=>e.bloque+'|'+e.nombre.toLowerCase()));let n=0;
+  for(const [b,P] of Object.entries(POOL))for(const [g,lst] of Object.entries(P.g))lst.forEach(s=>{
+    const [nombre,se,re]=s.split('|'),k=b+'|'+nombre.toLowerCase();
+    if(ex.has(k))return;ex.add(k);
+    S.ejercicios.push({id:uid(),bloque:b,grupo:g,nombre,series:se||P.d[0],reps:re||P.d[1],notas:''});n++});
   save();route();
+  alert(n?`Se agregaron ${n} ejercicios a tu biblioteca. Podés editarlos o borrar los que no uses.`:'Ya tenías todos los ejercicios sugeridos.');
+}
+
+
+/* ====== GLOSARIO ====== */
+const GLOS_BASE=[
+ ["RPE (Escala de percepción del esfuerzo)","Mide del 1 al 10 qué tan duro sintió el alumno el entrenamiento. Se pregunta durante la sesión y al final.\n1-3: muy suave a cómodo\n4-6: moderado a duro\n7-8: muy duro (quedan ~3 a 2 repeticiones)\n9: casi máximo (queda 1 repetición)\n10: máximo, no se puede hacer ni una más"],
+ ["RIR (Repeticiones en reserva)","Cuántas repeticiones le quedaban al alumno antes de no poder hacer más. RIR 2 = podía hacer 2 más."],
+ ["1RM","Repetición máxima: el mayor peso que se puede levantar una sola vez con buena técnica."],
+ ["Tempo","Velocidad de cada fase de la repetición. Ej: 3-1-1 = 3 segundos bajando, 1 de pausa, 1 subiendo."],
+ ["Serie","Grupo de repeticiones seguidas, antes de descansar."],
+ ["Repetición (rep)","Cada vez que se completa el movimiento de un ejercicio."],
+ ["Movilidad","Ejercicios para ganar o mantener rango de movimiento en las articulaciones. Es el primer bloque de la rutina."],
+ ["Activación","Ejercicios livianos para activar músculos (core, glúteo, escápulas) antes del trabajo principal."],
+ ["Potencia","Capacidad de generar fuerza rápido: saltos, lanzamientos, cargadas. Pocas repeticiones y máxima velocidad."],
+ ["Fuerza","Capacidad de mover cargas pesadas: sentadilla, peso muerto, press. Pocas repeticiones con carga alta."],
+ ["Auxiliares","Ejercicios complementarios al bloque de potencia-fuerza: refuerzan músculos y zonas débiles, con más repeticiones y menos carga."]
+];
+function renderGlosario(){
+  const q=ui.gq.toLowerCase();
+  const l=S.glosario.filter(g=>(g.termino+' '+g.definicion).toLowerCase().includes(q)).sort((a,b)=>a.termino.localeCompare(b.termino));
+  document.getElementById('app').innerHTML=`
+  <h2 class="t">Glosario</h2>
+  <div class="card"><div class="row"><input class="grow" id="gq" placeholder="Buscar término…" value="${esc(ui.gq)}">
+    <button class="acc" onclick="formTermino('')">+ Nuevo término</button></div></div>
+  ${l.length?l.map(g=>`<details class="card" ${q?'open':''}><summary>${esc(g.termino)}</summary>
+    <div style="margin:10px 0;white-space:pre-wrap">${esc(g.definicion)||'<span class="sub">Sin definición</span>'}</div>
+    <div class="row"><button class="sec sm" onclick="formTermino('${g.id}')">Editar</button><button class="sec sm" onclick="borrarTermino('${g.id}')">🗑</button></div></details>`).join('')
+  :`<div class="empty card">${S.glosario.length?'Sin resultados':'Tu glosario está vacío.<br>Anotá acá los términos que usás con tus alumnos.'}</div>`}
+  <div class="row" style="justify-content:center"><button class="sec sm" onclick="cargarGlosBase()">${S.glosario.length?'+ Agregar los términos básicos que falten':'Cargar términos básicos (RPE, RIR, tempo…)'}</button></div>`;
+  document.getElementById('gq').oninput=e=>{ui.gq=e.target.value;const p=e.target.selectionStart;renderGlosario();const n=document.getElementById('gq');n.focus();n.setSelectionRange(p,p)};
+}
+function formTermino(id){
+  const g=id?S.glosario.find(x=>x.id===id):{termino:'',definicion:''};
+  dlg.onclose=null;
+  dlg.innerHTML=`<h3 style="margin-top:0">${id?'Editar':'Nuevo'} término</h3>
+  <label>Término</label><input id="g_t" value="${esc(g.termino)}" placeholder="Ej: RPE">
+  <label>Qué significa</label><textarea id="g_d" style="min-height:160px" placeholder="Ej: Escala de percepción del esfuerzo…">${esc(g.definicion)}</textarea>
+  <div class="row" style="margin-top:14px"><button class="acc" onclick="guardarTermino('${id||''}')">Guardar</button><button class="sec" onclick="dlg.close()">Cancelar</button></div>`;
+  dlg.showModal();
+}
+function guardarTermino(id){
+  const t=document.getElementById('g_t').value.trim(),d=document.getElementById('g_d').value.trim();
+  if(!t)return alert('Poné el término');
+  if(id)Object.assign(S.glosario.find(x=>x.id===id),{termino:t,definicion:d});else S.glosario.push({id:uid(),termino:t,definicion:d});
+  save();dlg.close();route();
+}
+function borrarTermino(id){const g=S.glosario.find(x=>x.id===id);if(confirm(`¿Borrar “${g.termino}” del glosario?`)){S.glosario=S.glosario.filter(x=>x.id!==id);save();route()}}
+function cargarGlosBase(){
+  const ex=new Set(S.glosario.map(g=>g.termino.toLowerCase()));let n=0;
+  GLOS_BASE.forEach(([termino,definicion])=>{if(!ex.has(termino.toLowerCase())){S.glosario.push({id:uid(),termino,definicion});n++}});
+  save();route();if(!n)alert('Ya tenés todos los términos básicos.');
 }
 
 /* ====== EXPORTAR ====== */
@@ -523,7 +653,7 @@ function descargar(txt,name,type){
   const u=URL.createObjectURL(new Blob([txt],{type}));const l=document.createElement('a');
   l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
-function exportJSON(){descargar(JSON.stringify(S),`copia-biokinetic-${hoy()}.json`,'application/json')}
+function exportJSON(){descargar(JSON.stringify(S),`copia-biokinetic-${hoy()}.json`,'application/json');localStorage.setItem('gym_bk',Date.now());document.getElementById('lastbk').textContent='Última copia: hoy';route()}
 function importJSON(inp){
   const f=inp.files[0];if(!f)return;
   const r=new FileReader();
@@ -532,6 +662,7 @@ function importJSON(inp){
     catch{alert('Archivo no válido')}};
   r.readAsText(f);inp.value='';
 }
+norm();localStorage.setItem(KEY,JSON.stringify(S));
 if(FIREBASE_CONFIG)document.getElementById('btnOut').hidden=false;
 route();
 initCloud();
