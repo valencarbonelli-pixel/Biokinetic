@@ -67,6 +67,10 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .rkg{text-align:right;flex:none}
 .rkg b{font-size:26px;line-height:1;color:var(--blue)}
 .rkg small{color:var(--mut);margin-left:2px}
+.how{font-size:13px;color:var(--mut);margin-top:3px;line-height:1.4}
+.chipsel{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+.chipsel button{background:#f1f5f9;color:#334155;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;white-space:nowrap;box-shadow:none}
+.chipsel button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .exi{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
 .dot.movilidad{--c:var(--mov)}.dot.activacion{--c:var(--act)}.dot.potencia{--c:var(--pri)}.dot.auxiliares{--c:#6366f1}
@@ -105,7 +109,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 <body>
 <header>
   <div class="brand" onclick="location.hash=''">BIO<span>KINETIC</span></div>
-  <nav><a href="#" id="nav_a">Alumnos</a><a href="#/pacientes" id="nav_k">Pacientes</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/ejercicios" id="nav_e">Ejercicios</a><a href="#/glosario" id="nav_p">Glosario</a></nav>
+  <nav><a href="#" id="nav_a">Alumnos</a><a href="#/pacientes" id="nav_k">Pacientes</a><a href="#/agenda" id="nav_g">Agenda</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/ejercicios" id="nav_e">Ejercicios</a><a href="#/glosario" id="nav_p">Glosario</a></nav>
   <span id="sync"></span>
   <button class="ghost" onclick="abrirMenu()">⋯</button>
 </header>
@@ -137,7 +141,7 @@ const norm=()=>{
     a.rutina.dias.forEach(d=>{if(d.principal){d.potencia=(d.potencia||[]).concat(d.principal);delete d.principal}K.forEach(k=>d[k]=d[k]||[])})});
   const lim=Date.now()-30*864e5;S.papelera=S.papelera.filter(a=>(a._del||0)>lim);
 };
-let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdia:0,q:'',rq:'',eb:'todos',eq:'',gq:'',ptab:'resumen',pq:'',pe:'todos'};
+let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdia:0,q:'',rq:'',ea:'entr',ej:'todas',eb:'todos',eq:'',gq:'',ptab:'resumen',pq:'',pe:'todos'};
 
 /* ====== SINCRONIZACIÓN (Firebase) ====== */
 const FIREBASE_CONFIG = {apiKey:"AIzaSyA3YJOcTKxBrxPW2WcKJB7FKgrLvpvh8KI",authDomain:"gimnasio-65b21.firebaseapp.com",projectId:"gimnasio-65b21",storageBucket:"gimnasio-65b21.firebasestorage.app",messagingSenderId:"716908198881",appId:"1:716908198881:web:d31ea4ee3ef59a9963b0a0"};
@@ -178,7 +182,7 @@ async function initCloud(){
             const a=document.activeElement;
             if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&document.getElementById('app').contains(a)))route();
           }
-          if(!S.poolCargado&&!S.ejercicios.length)cargarPool(true);
+          if(!S.poolV2)cargarPool(true);
           setSync('☁ sincronizado');
         }catch(e){setSync('☁ error de datos')}
       },()=>setSync('☁ sin conexión'));
@@ -228,9 +232,10 @@ const cobHtml=()=>{let t=0;const m={};S.alumnos.forEach(a=>{const v=a.pagos[mesK
 
 function route(){
   const h=location.hash;
-  const sec=h.startsWith('#/ejercicios')?'e':h.startsWith('#/glosario')?'p':(h.startsWith('#/pacientes')||h.startsWith('#/p/'))?'k':(h.startsWith('#/rutinas')||h.startsWith('#/r/'))?'r':'a';
-  ['a','k','r','e','p'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');
+  const sec=h.startsWith('#/agenda')?'g':h.startsWith('#/ejercicios')?'e':h.startsWith('#/glosario')?'p':(h.startsWith('#/pacientes')||h.startsWith('#/p/'))?'k':(h.startsWith('#/rutinas')||h.startsWith('#/r/'))?'r':'a';
+  ['a','k','g','r','e','p'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');
   if(FIREBASE_CONFIG&&!cloud.user)return renderLogin();
+  if(h.startsWith('#/agenda'))return renderAgenda();
   if(h.startsWith('#/ejercicios'))return renderEjercicios();
   if(h.startsWith('#/glosario'))return renderGlosario();
   if(h.startsWith('#/pacientes'))return renderPacientes();
@@ -255,6 +260,7 @@ function renderRutinaVista(a){
       return `<div class="rx"><div class="num">${i+1}</div>
         <div class="grow"><div class="rn">${esc(e.nombre)||'Sin nombre'}</div>
         ${sr.length?`<div class="chips">${sr.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+        ${e.desc?`<div class="how">${esc(e.desc)}</div>`:""}
         ${e.notas?`<div class="rnote">${esc(e.notas)}</div>`:''}</div>
         ${e.kg?`<div class="rkg"><b>${esc(e.kg)}</b><small>kg</small>${dif?`<div class="prog">${dif>0?'▲ +':'▼ '}${+dif.toFixed(2)}</div>`:''}</div>`:''}</div>`}).join('')}</div>`:'';
   document.getElementById('app').innerHTML=`
@@ -285,6 +291,46 @@ function renderRutinas(){
       <small>${n?`${d} ${d>1?'días':'día'} · ${n} ejercicios · ${a.rutina.dias.map(x=>esc(x.nombre)).join(', ')}`:'Sin rutina todavía'}</small></div>
       <span style="color:var(--mut);font-size:22px">›</span></div>`}).join(''):`<div class="empty">${S.alumnos.length?'Sin resultados':'Primero cargá alumnos en la sección Alumnos.'}</div>`}`;
   document.getElementById('rq').oninput=e=>{ui.rq=e.target.value;const p=e.target.selectionStart;renderRutinas();const n=document.getElementById('rq');n.focus();n.setSelectionRange(p,p)};
+}
+
+/* ====== AGENDA: TURNOS + CUOTAS ====== */
+const ldate=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const difDias=f=>Math.round((new Date(f+'T12:00:00')-new Date(ldate()+'T12:00:00'))/864e5);
+const DSEM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const diaTxt=f=>DSEM[new Date(f+'T12:00:00').getDay()]+' '+fdate(f).slice(0,5);
+const proxTurno=p=>{const l=(p.sesiones||[]).filter(s=>s.prox).sort((a,b)=>(b.f||'').localeCompare(a.f||''))[0];return l?l.prox:''};
+const waLink=(tel,txt)=>'https://wa.me/'+String(tel).replace(/\D/g,'')+'?text='+encodeURIComponent(txt);
+function wspTurno(pid){
+  const p=getP(pid),f=proxTurno(p);
+  window.open(waLink(p.tel,`Hola ${p.nombre}! Te recuerdo tu turno en Biokinetic el ${diaTxt(f)}. Cualquier cosa avisame 🙌`),'_blank');
+}
+function wspCuota(aid){
+  const a=get(aid);
+  window.open(waLink(a.tel,`Hola ${a.nombre}! Te escribo de Biokinetic: figura pendiente la cuota de ${mesName(mesKey())}${a.cuota?' ('+fm(a.cuota)+')':''}. Cuando puedas avisame así lo registro. ¡Gracias!`),'_blank');
+}
+function turnosAgenda(){
+  return S.pacientes.filter(p=>p.estado==='activo').map(p=>({p,f:proxTurno(p)})).filter(x=>x.f).map(x=>({...x,d:difDias(x.f)})).sort((a,b)=>a.d-b.d);
+}
+function renderAgenda(){
+  const tr=turnosAgenda();
+  const grp=[['Sin registrar (turno ya pasó)',x=>x.d<0],['Hoy',x=>x.d===0],['Mañana',x=>x.d===1],['Esta semana',x=>x.d>1&&x.d<=7],['Más adelante',x=>x.d>7]];
+  const fila=x=>`<div class="exi" onclick="location.hash='#/p/${x.p.id}'" style="cursor:pointer"><div class="av">${esc((x.p.nombre[0]||'')+(x.p.apellido[0]||'')).toUpperCase()}</div>
+    <div class="grow"><b>${esc(x.p.apellido)}, ${esc(x.p.nombre)}</b><div class="sub">${diaTxt(x.f)}${x.p.cl.motivo?' · '+esc(x.p.cl.motivo).slice(0,40):''}</div></div>
+    ${x.p.tel&&x.d>=0?`<button class="ok sm" onclick="event.stopPropagation();wspTurno('${x.p.id}')">💬 Recordar</button>`:''}</div>`;
+  const turnos=tr.length?grp.map(([t,fn])=>{const l=tr.filter(fn);return l.length?`<div class="card"><h3 style="margin-top:0">${t} <span class="cnt" style="--c:var(--blue)">${l.length}</span></h3>${l.map(fila).join('')}</div>`:''}).join('')
+    :`<div class="empty card">No hay turnos cargados.<br><small>Se arman solos cuando completás “Próximo turno” en una sesión de un paciente.</small></div>`;
+  const pend=S.alumnos.filter(a=>!pagado(a)).sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre));
+  const tot=pend.reduce((n,a)=>n+(+a.cuota||0),0);
+  const deu=S.pacientes.map(p=>({p,d:deuda(p)})).filter(x=>x.d>0);
+  const cuotas=`<div class="card"><h3 style="margin-top:0">Cuotas pendientes de ${mesName(mesKey())} <span class="cnt" style="--c:var(--green)">${pend.length}</span></h3>
+    ${pend.length?`${tot?`<div class="sub" style="margin-bottom:6px">A cobrar: <b>${fm(tot)}</b></div>`:''}`+pend.map(a=>`<div class="exi"><div class="av">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
+      <div class="grow" onclick="location.hash='#/a/${a.id}'" style="cursor:pointer"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b><div class="sub">${a.cuota?fm(a.cuota):'sin monto cargado'}</div></div>
+      ${a.tel?`<button class="sec sm" onclick="wspCuota('${a.id}')">💬</button>`:''}<button class="ok sm" onclick="togglePago('${a.id}')">Cobrar</button></div>`).join(''):'<div class="sub">🎉 Todos los alumnos están al día.</div>'}</div>`;
+  const deudas=deu.length?`<div class="card"><h3 style="margin-top:0">Pacientes con saldo pendiente <span class="cnt" style="--c:#ef4444">${deu.length}</span></h3>${deu.map(x=>`<div class="exi" onclick="location.hash='#/p/${x.p.id}'" style="cursor:pointer"><div class="grow"><b>${esc(x.p.apellido)}, ${esc(x.p.nombre)}</b></div><span class="badge pen">${fm(x.d)}</span></div>`).join('')}</div>`:'';
+  document.getElementById('app').innerHTML=`${bannerCopia()}<h2 class="t">Agenda</h2>
+  <div class="hero"><div><b>${tr.filter(x=>x.d===0).length}</b><span>turnos hoy</span></div><div><b>${tr.filter(x=>x.d>=0&&x.d<=7).length}</b><span>en los próximos 7 días</span></div><div><b>${pend.length}</b><span>cuotas pendientes</span></div></div>
+  <h3 class="t" style="margin:16px 0 8px">🩺 Turnos de pacientes</h3>${turnos}
+  <h3 class="t" style="margin:16px 0 8px">💳 Cobros</h3>${cuotas}${deudas}`;
 }
 
 /* ====== ALUMNOS: LISTA ====== */
@@ -420,7 +466,7 @@ function tabPagos(a){
 function tabRutina(a){
   const R=a.rutina;if(ui.dia>=R.dias.length)ui.dia=0;
   const dia=R.dias[ui.dia];
-  const dl=BLOQUES.map(([b])=>`<datalist id="dl_${b}">${S.ejercicios.filter(e=>e.bloque===b).map(e=>`<option value="${esc(e.nombre)}">`).join('')}</datalist>`).join('');
+  const dl=BLOQUES.map(([b])=>`<datalist id="dl_${b}">${[...new Set(S.ejercicios.filter(e=>e.bloque===b).map(e=>e.nombre))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`).join('');
   return dl+`<div class="card">
     <div class="tabs" style="margin-bottom:8px">${R.dias.map((d,i)=>`<button class="${i===ui.dia?'on':''}" onclick="ui.dia=${i};route()">${esc(d.nombre)}</button>`).join('')}
     <button class="sec" onclick="addDia('${a.id}')">+ Día</button></div>
@@ -452,6 +498,7 @@ function exHTML(aid,b,e){
       <div><div class="lbl">Reps</div><input ${at('reps')} value="${esc(e.reps)}"></div>
       <div><div class="lbl">Kg</div><input ${at('kg')} value="${esc(e.kg)}" inputmode="decimal"></div>
     </div>
+    ${e.desc?`<div class="how">${esc(e.desc)}</div>`:""}
     <div class="f2"><input ${at('notas')} value="${esc(e.notas)}" placeholder="Notas / tempo / descanso">
       <button class="sec sm" onclick="verHist('${aid}','${b}','${e.id}')">📈 ${h.length}</button>
       <button class="sec sm" onclick="delEx('${aid}','${b}','${e.id}')">🗑</button></div>
@@ -467,7 +514,7 @@ function setEx(inp){
   e[f]=inp.value.trim();
   if(f==='nombre'){
     const lib=S.ejercicios.find(x=>x.nombre.toLowerCase()===e.nombre.toLowerCase());
-    if(lib&&!e.series&&!e.reps&&!e.notas){e.series=lib.series;e.reps=lib.reps;e.notas=lib.notas;save();route();return}
+    if(lib&&!e.series&&!e.reps&&!e.notas){e.series=lib.series;e.reps=lib.reps;e.notas=lib.notas;e.desc=lib.desc||'';save();route();return}
   }
   if(f==='kg'){
     const kg=parseFloat(e.kg.replace(',','.'));
@@ -514,47 +561,55 @@ function drawPick(){
   const p=ui.pick,q=p.q.toLowerCase();
   const lista=S.ejercicios.filter(e=>(p.all||e.bloque===p.b)&&e.nombre.toLowerCase().includes(q)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
   document.getElementById('pk_list').innerHTML=lista.length?lista.map(e=>`<div class="exi">
-    <span class="dot ${e.bloque}"></span><div class="grow"><b>${esc(e.nombre)}</b>${e.grupo?`<span class="tag">${esc(e.grupo)}</span>`:''}<div class="sub">${[e.series&&e.reps?e.series+' x '+e.reps:(e.series||e.reps),e.notas].filter(Boolean).map(esc).join(' · ')}</div></div>
+    <span class="dot ${e.bloque}"></span><div class="grow"><b>${esc(e.nombre)}</b>${e.grupo?`<span class="tag">${esc(e.grupo)}</span>`:''}<div class="sub">${[e.series&&e.reps?e.series+' x '+e.reps:(e.series||e.reps),e.notas].filter(Boolean).map(esc).join(" · ")}</div>${e.desc?`<div class="how">${esc(e.desc)}</div>`:""}</div>
     <button class="${p.added[e.id]?'ok':'acc'} sm" onclick="addFromLib('${e.id}')">${p.added[e.id]?'✓ '+p.added[e.id]:'+ Agregar'}</button></div>`).join('')
     :`<div class="empty">${S.ejercicios.length?'No hay ejercicios con ese nombre en este bloque.':'Todavía no cargaste ejercicios.'}<br><br><button class="sec sm" onclick="dlg.close();location.hash='#/ejercicios'">Ir a Ejercicios</button></div>`;
 }
 function addFromLib(id){
   const p=ui.pick,lib=S.ejercicios.find(e=>e.id===id),a=get(p.aid);
-  dayOf(a)[p.b].push({id:uid(),nombre:lib.nombre,series:lib.series,reps:lib.reps,kg:'',notas:lib.notas,hist:[]});
+  dayOf(a)[p.b].push({id:uid(),nombre:lib.nombre,series:lib.series,reps:lib.reps,kg:'',notas:lib.notas,desc:lib.desc||'',hist:[]});
   p.added[id]=(p.added[id]||0)+1;save();drawPick();
 }
 
 /* ====== BIBLIOTECA DE EJERCICIOS ====== */
+const ART=['Cuello','Hombro','Codo','Muñeca y mano','Columna dorsal','Columna lumbar','Cadera','Rodilla','Tobillo y pie','General'];
 function renderEjercicios(){
   const q=ui.eq.toLowerCase();
-  const todos=S.ejercicios;
-  const lista=todos.filter(e=>(ui.eb==='todos'||e.bloque===ui.eb)&&(e.nombre+' '+(e.grupo||'')).toLowerCase().includes(q)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
-  const cnt=b=>todos.filter(e=>b==='todos'||e.bloque===b).length;
-  const item=e=>`<div class="exi"><span class="dot ${e.bloque}"></span><div class="grow"><b>${esc(e.nombre)}</b>${e.grupo?`<span class="tag">${esc(e.grupo)}</span>`:''}
-    <div class="sub">${[e.series&&e.reps?e.series+' x '+e.reps:(e.series||e.reps),e.notas].filter(Boolean).map(esc).join(' · ')||'—'}</div></div>
-    <button class="sec sm" onclick="formEjercicio('${e.id}')">Editar</button><button class="sec sm" onclick="borrarEj('${e.id}')">🗑</button></div>`;
+  const base=S.ejercicios.filter(e=>(e.area||'entr')===ui.ea);
+  const lista=base.filter(e=>(ui.eb==='todos'||e.bloque===ui.eb)&&(ui.ea!=='kine'||ui.ej==='todas'||e.grupo===ui.ej)&&(e.nombre+' '+(e.grupo||'')+' '+(e.desc||'')).toLowerCase().includes(q));
+  const fila=e=>`<div class="exi"><span class="dot ${e.bloque}"></span><div class="grow"><b>${esc(e.nombre)}</b>${e.grupo&&ui.ea==='entr'?`<span class="tag">${esc(e.grupo)}</span>`:''}
+    <div class="sub">${[e.series&&e.reps?e.series+' x '+e.reps:(e.series||e.reps),e.notas].filter(Boolean).map(esc).join(' · ')}</div>
+    ${e.desc?`<div class="how">${esc(e.desc)}</div>`:''}</div>
+    <button class="sec sm" onclick="formEjercicio('${e.id}')">✏️</button><button class="sec sm" onclick="borrarEj('${e.id}')">🗑</button></div>`;
   let cuerpo;
-  if(!lista.length)cuerpo=`<div class="empty">${todos.length?'Sin resultados':'Tu biblioteca está vacía.<br>Cargá tus ejercicios una vez y después los sumás a las rutinas con un toque.'}</div>`;
-  else if(ui.eb==='todos')cuerpo=BLOQUES.map(([b,l])=>{const x=lista.filter(e=>e.bloque===b);return x.length?`<div class="gh">${l}</div>`+x.map(item).join(''):''}).join('');
-  else cuerpo=lista.map(item).join('');
+  if(!lista.length)cuerpo=`<div class="empty card">No hay ejercicios con ese filtro.</div>`;
+  else if(ui.ea==='kine'){
+    const gs=[...ART,...new Set(lista.map(e=>e.grupo||'General'))].filter((g,i,a)=>a.indexOf(g)===i);
+    cuerpo=gs.map(g=>{const l=lista.filter(e=>(e.grupo||'General')===g).sort((a,b)=>a.nombre.localeCompare(b.nombre));return l.length?`<div class="card"><h3 style="margin-top:0">${esc(g)} <span class="cnt" style="--c:var(--blue)">${l.length}</span></h3>${l.map(fila).join('')}</div>`:''}).join('');
+  }else cuerpo=`<div class="card">${lista.sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(fila).join('')}</div>`;
   document.getElementById('app').innerHTML=`
-  <h2 class="t">Mis ejercicios</h2>
-  <div class="card"><div class="row"><input class="grow" id="eq" placeholder="Buscar ejercicio…" value="${esc(ui.eq)}">
-    <button class="acc" onclick="formEjercicio('')">+ Nuevo ejercicio</button></div>
-    <div class="tabs" style="margin:12px 0 0">${[['todos','Todos'],...BLOQUES].map(([b,l])=>`<button class="${ui.eb===b?'on':''}" onclick="ui.eb='${b}';renderEjercicios()">${l} (${cnt(b)})</button>`).join('')}</div></div>
-  <div class="card">${cuerpo}
-    <div class="row" style="justify-content:center;margin-top:12px"><button class="sec sm" onclick="cargarPool()">${todos.length?'+ Agregar los ejercicios sugeridos que falten':'Cargar pool de ejercicios sugeridos'}</button></div></div>`;
-  document.getElementById('eq').oninput=e=>{ui.eq=e.target.value;const p=e.target.selectionStart;renderEjercicios();const n=document.getElementById('eq');n.focus();n.setSelectionRange(p,p)};
+  <div class="row" style="margin-bottom:10px"><h2 style="margin:0" class="grow">Ejercicios</h2>
+    <button class="acc" onclick="formEjercicio()">+ Nuevo</button>
+    <button class="sec sm" onclick="cargarPool(false)" title="Agrega los ejercicios sugeridos que falten">＋ Sugeridos</button></div>
+  <div class="tabs"><button class="${ui.ea==='entr'?'on':''}" onclick="ui.ea='entr';ui.eb='todos';route()">🏋️ Entrenamiento</button><button class="${ui.ea==='kine'?'on':''}" onclick="ui.ea='kine';ui.eb='todos';route()">🩺 Kinesiología</button></div>
+  <input placeholder="Buscar ejercicio…" value="${esc(ui.eq)}" oninput="ui.eq=this.value;clearTimeout(window._eqt);window._eqt=setTimeout(route,250)" style="margin-bottom:8px">
+  <div class="chipsel">${[['todos','Todos'],...BLOQUES].map(([b,l])=>`<button class="${ui.eb===b?'on':''}" onclick="ui.eb='${b}';route()">${l}</button>`).join('')}</div>
+  ${ui.ea==='kine'?`<div class="chipsel">${['todas',...ART.slice(0,9)].map(g=>`<button class="${ui.ej===g?'on':''}" onclick="ui.ej='${g}';route()">${g==='todas'?'Todas las articulaciones':g}</button>`).join('')}</div>`:''}
+  ${cuerpo}`;
+  const el=document.querySelector('#app input[placeholder^="Buscar"]');if(el&&ui.eq){el.focus();el.setSelectionRange(el.value.length,el.value.length)}
 }
 function formEjercicio(id){
-  const e=id?S.ejercicios.find(x=>x.id===id):{nombre:'',bloque:ui.eb==='todos'?'movilidad':ui.eb,grupo:'',series:'',reps:'',notas:''};
+  const e=id?S.ejercicios.find(x=>x.id===id):{nombre:'',area:ui.ea,bloque:ui.eb==='todos'?'movilidad':ui.eb,grupo:ui.ea==='kine'&&ui.ej!=='todas'?ui.ej:'',series:'',reps:'',notas:'',desc:''};
+  const ar=e.area||'entr';
   const grupos=[...new Set(S.ejercicios.map(x=>x.grupo).filter(Boolean))];
   dlg.onclose=null;
   dlg.innerHTML=`<h3 style="margin-top:0">${id?'Editar':'Nuevo'} ejercicio</h3>
   <label>Nombre</label><input id="e_nombre" value="${esc(e.nombre)}" placeholder="Ej: 90-90 de cadera">
-  <label>Bloque</label><select id="e_bloque">${BLOQUES.map(([b,l])=>`<option value="${b}" ${e.bloque===b?'selected':''}>${l}</option>`).join('')}</select>
-  <label>Grupo / zona (opcional)</label><input id="e_grupo" list="dl_grupos" value="${esc(e.grupo||'')}" placeholder="Ej: Cadera, Core, Tren superior…">
-  <datalist id="dl_grupos">${grupos.map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+  <div class="row"><div class="grow"><label>Sección</label><select id="e_area"><option value="entr" ${ar==='entr'?'selected':''}>Entrenamiento</option><option value="kine" ${ar==='kine'?'selected':''}>Kinesiología</option></select></div>
+  <div class="grow"><label>Bloque</label><select id="e_bloque">${BLOQUES.map(([b,l])=>`<option value="${b}" ${e.bloque===b?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <label>Articulación / grupo muscular</label><input id="e_grupo" list="dl_grupos" value="${esc(e.grupo||'')}" placeholder="Ej: Cadera, Rodilla, Pecho, Core…">
+  <datalist id="dl_grupos">${[...new Set([...ART,...grupos])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+  <label>Cómo se hace (breve)</label><textarea id="e_desc" rows="3" placeholder="Posición inicial, movimiento y qué sentir">${esc(e.desc||'')}</textarea>
   <div class="row"><div class="grow"><label>Series (sugerido)</label><input id="e_series" value="${esc(e.series)}" inputmode="numeric"></div>
   <div class="grow"><label>Reps / tiempo (sugerido)</label><input id="e_reps" value="${esc(e.reps)}" placeholder="10 o 30s"></div></div>
   <label>Notas (sugeridas)</label><input id="e_notas" value="${esc(e.notas)}" placeholder="Tempo, descanso, indicaciones…">
@@ -564,7 +619,7 @@ function formEjercicio(id){
 function guardarEj(id){
   const v=k=>document.getElementById('e_'+k).value.trim();
   if(!v('nombre'))return alert('Poné el nombre del ejercicio');
-  const d={nombre:v('nombre'),bloque:v('bloque'),grupo:v('grupo'),series:v('series'),reps:v('reps'),notas:v('notas')};
+  const d={nombre:v('nombre'),area:v('area'),bloque:v('bloque'),grupo:v('grupo'),series:v('series'),reps:v('reps'),notas:v('notas'),desc:v('desc')};
   if(id)Object.assign(S.ejercicios.find(x=>x.id===id),d);else S.ejercicios.push({id:uid(),...d});
   save();dlg.close();route();
 }
@@ -572,41 +627,123 @@ function borrarEj(id){
   const e=S.ejercicios.find(x=>x.id===id);
   if(confirm(`¿Borrar “${e.nombre}” de tu biblioteca?\nLas rutinas que ya lo tienen no cambian.`)){S.ejercicios=S.ejercicios.filter(x=>x.id!==id);save();route()}
 }
-/* Pool sugerido: "nombre|series|reps" (si falta series/reps se usa el valor por defecto del bloque) */
-const POOL={
- movilidad:{d:['2','8 por lado'],g:{
-  "Cadera":["90-90 de cadera","Estiramiento de psoas en rodilla|2|30s por lado","Paloma (pigeon)|2|30s por lado","Círculos de cadera en cuadrupedia|2|10 por lado","Sentadilla profunda con pausa|2|30s","World's greatest stretch|2|5 por lado"],
-  "Columna torácica":["Gato-camello|2|10","Rotación torácica en cuadrupedia","Apertura de libro (open book)","Thread the needle","Extensión torácica sobre foam roller|2|10"],
-  "Hombro y escápula":["Wall slides|2|10","Pass-through con palo o banda|2|10","Sleeper stretch|2|30s por lado","Movilidad escapular en cuadrupedia|2|10"],
-  "Tobillo y pie":["Movilidad de tobillo en pared|2|10 por lado","Estiramiento de gemelo en pared|2|30s por lado","Movilidad de dedos y pie|1|10 por lado"],
-  "Isquios y espalda baja":["Estiramiento de isquios con banda|2|30s por lado","Postura del niño|2|30s","Cobra|2|20s","Rotación lumbar en decúbito|2|10 por lado"],
-  "Recovery":["Foam roller cuádriceps|1|60s por lado","Foam roller glúteos|1|60s por lado","Foam roller dorsal|1|60s","Masaje de pie con pelota|1|60s por lado","Respiración diafragmática 90/90|1|10 respiraciones","Caminata o bici suave|1|10 min"]}},
- activacion:{d:['2','10'],g:{
-  "Core":["Dead bug|2|8 por lado","Bird dog|2|8 por lado","Plancha frontal|2|30s","Plancha lateral|2|20s por lado","Pallof press|2|10 por lado","Hollow hold|2|20s","Crunch inverso|2|10","Bear crawl|2|20s"],
-  "Parte principal · Glúteo y cadera":["Puente de glúteo|2|12","Puente de glúteo a una pierna|2|8 por lado","Clamshell con banda|2|12 por lado","Monster walk|2|10 pasos por lado","Fire hydrant con banda|2|12 por lado","Abducción de cadera acostado|2|12 por lado"],
-  "Parte principal · Hombro y escápula":["Band pull-apart|2|15","Y-T-W en el suelo|2|8 de cada uno","Face pull con banda|2|15","Push-up plus (serrato)|2|10","Rotación externa con banda|2|12 por lado"],
-  "Parte principal · Piernas y salto":["Elevación de talones lenta|2|12","Sentadilla isométrica en pared|2|30s","Pogo jumps|2|10","Sentadilla goblet liviana|2|8","Peso muerto rumano con palo|2|8"]}},
- potencia:{d:['4','5'],g:{
-  "Fuerza · Tren inferior":["Sentadilla trasera|4|5","Sentadilla frontal|4|5","Peso muerto convencional|4|4","Peso muerto sumo|4|4","Peso muerto con trap bar|4|5","Hip thrust con barra|4|6"],
-  "Fuerza · Tren superior":["Press de banca|4|5","Press inclinado con mancuernas|4|6","Press militar de pie|4|5","Dominadas|4|5","Remo con barra|4|6","Fondos con lastre|4|6"],
-  "Potencia":["Salto al cajón|4|4","Salto con contramovimiento (CMJ)|4|5","Salto largo (broad jump)|4|4","Kettlebell swing|4|10","Cargada de potencia (power clean)|5|3","Push press|4|4","Lanzamiento de medicine ball al pecho|4|5","Slam ball|4|6","Sentadilla con salto|4|5","Salto con trap bar|4|4"]}},
- auxiliares:{d:['3','10-12'],g:{
-  "Tren inferior":["Zancada búlgara|3|8 por pierna","Zancada caminando|3|10 por pierna","Step up|3|10 por pierna","Prensa 45°|3|10","Curl femoral acostado|3|12","Curl nórdico|3|6","Extensión de cuádriceps|3|12","Elevación de talones de pie|3|15","Hiperextensiones|3|12","Abducción en máquina|3|15"],
-  "Tren superior · Empuje":["Press con mancuernas sentado|3|10","Elevaciones laterales|3|12","Aperturas con mancuernas|3|12","Flexiones de brazos|3|12","Extensión de tríceps en polea|3|12"],
-  "Tren superior · Tirón":["Jalón al pecho|3|10","Remo en polea baja|3|10","Remo con mancuerna|3|10 por lado","Remo invertido|3|10","Curl de bíceps|3|12","Curl martillo|3|12","Face pull en polea|3|15"],
-  "Core y transporte":["Farmer walk|3|30 m","Plancha con carga|3|30s","Rueda abdominal|3|8","Leñador en polea|3|10 por lado","Elevación de piernas colgado|3|10"]}}
-};
+/* ====== POOL SUGERIDO ====== */
+const POOL=`kine|movilidad|Cuello|Rotación cervical activa|2|10|Sentado y erguido, girá la cabeza hacia un lado sin elevar hombros, volvé al centro y cambiá de lado.
+kine|movilidad|Cuello|Inclinación lateral de cuello|2|10|Llevá la oreja hacia el hombro sin subirlo; suave, sin forzar con la mano.
+kine|activacion|Cuello|Retracción cervical (mentón adentro)|3|10|Acostado o sentado, llevá el mentón hacia atrás como haciendo doble mentón, sostené 5s.
+kine|auxiliares|Cuello|Isométrico cervical con mano|3|10s|Empujá la cabeza contra tu mano (frente, lados, nuca) sin que haya movimiento.
+kine|movilidad|Hombro|Péndulo de Codman|2|30s|Inclinado apoyando una mano, dejá colgar el brazo y hacé círculos chicos con el peso relajado.
+kine|movilidad|Hombro|Deslizamiento en pared (wall slide)|2|10|De cara a la pared con antebrazos apoyados, deslizá los brazos hacia arriba sin arquear la espalda.
+kine|movilidad|Hombro|Sleeper stretch|2|30s|De costado con el hombro abajo y codo a 90°, llevá suavemente el antebrazo hacia el piso (rotación interna).
+kine|activacion|Hombro|Rotación externa con banda|3|15|Codo pegado al cuerpo a 90°, abrí el antebrazo hacia afuera contra la banda y volvé lento.
+kine|activacion|Hombro|Retracción escapular (remo con banda)|3|15|Tirá de la banda juntando los omóplatos hacia atrás y abajo, sin encoger los hombros.
+kine|activacion|Hombro|Serrato: flexión de brazos con protracción|3|12|En posición de plancha, sin doblar codos, empujá el piso separando los omóplatos y volvé.
+kine|auxiliares|Hombro|Elevación en Y/T/W en prono|3|10|Boca abajo, levantá los brazos formando Y, T y W apretando los omóplatos, sin arquear la lumbar.
+kine|movilidad|Codo|Flexo-extensión de codo asistida|2|15|Con la otra mano ayudá a doblar y estirar el codo hasta donde llegue sin dolor.
+kine|movilidad|Codo|Pronosupinación de antebrazo|2|15|Codo a 90° pegado al cuerpo, girá la palma hacia arriba y hacia abajo lento.
+kine|auxiliares|Codo|Excéntrico de extensores de muñeca (epicondilitis)|3|15|Antebrazo apoyado con palma abajo y mancuerna liviana: subí con la otra mano y bajá lento 4 segundos.
+kine|auxiliares|Codo|Flexión de muñeca con barra Flexbar|3|15|Sostené la barra de goma en vertical, girala con la mano libre y volvé lento a la posición inicial (técnica Tyler).
+kine|movilidad|Muñeca y mano|Círculos de muñeca|2|10|Con las manos entrelazadas o sueltas, hacé círculos amplios en ambos sentidos.
+kine|movilidad|Muñeca y mano|Deslizamiento de tendones|2|10|Pasá la mano por: recta, garra, puño completo, puño plano y vuelta, lento.
+kine|movilidad|Muñeca y mano|Estiramiento de flexores de muñeca|2|30s|Brazo extendido con la palma arriba; con la otra mano tirá de los dedos hacia abajo.
+kine|auxiliares|Muñeca y mano|Agarre con pelota blanda|3|15|Apretá una pelota blanda 3 segundos y soltá despacio.
+kine|auxiliares|Muñeca y mano|Paseo del granjero (farmer walk)|3|20m|Caminá con una carga pesada en cada mano, hombros atrás y core firme.
+kine|movilidad|Columna dorsal|Rotación torácica en cuadrupedia|2|10|En cuatro apoyos, una mano detrás de la nuca; girá abriendo el codo hacia el techo y volvé.
+kine|movilidad|Columna dorsal|Extensión torácica sobre foam roller|2|10|Acostado con el rodillo bajo la zona dorsal y manos en la nuca, extendé la espalda sobre el rodillo.
+kine|movilidad|Columna dorsal|Libro abierto (open book)|2|10|De costado con rodillas flexionadas, abrí el brazo de arriba hacia atrás siguiéndolo con la mirada.
+kine|activacion|Columna dorsal|Superman alterno|3|10|Boca abajo, levantá brazo y pierna contrarios unos centímetros, sostené 2s sin arquear la lumbar.
+kine|movilidad|Columna lumbar|Gato-camello|2|10|En cuatro apoyos, alterná redondear la espalda y hacerla hueco, lento y con la respiración.
+kine|movilidad|Columna lumbar|Rotación lumbar acostado|2|10|Boca arriba con rodillas flexionadas, dejá caer ambas rodillas a un lado y volvé, sin despegar los hombros.
+kine|movilidad|Columna lumbar|Postura del niño|2|30s|De rodillas, sentate sobre los talones y estirá los brazos adelante apoyando la frente.
+kine|activacion|Columna lumbar|Bird-dog|3|10|En cuatro apoyos, estirá brazo y pierna contrarios y mantené la espalda quieta 3s.
+kine|activacion|Columna lumbar|Dead bug|3|10|Boca arriba, brazos y rodillas arriba; bajá brazo y pierna contrarios sin que se despegue la lumbar del piso.
+kine|activacion|Columna lumbar|Plancha frontal|3|30s|Apoyá antebrazos y puntas de pies, cuerpo en línea recta, glúteos y abdomen firmes.
+kine|activacion|Columna lumbar|Plancha lateral|3|20s|De costado, apoyado en antebrazo, elevá la cadera hasta alinear cuerpo de hombro a tobillo.
+kine|auxiliares|Columna lumbar|Pallof press|3|12|De costado a una banda anclada, empujá las manos al frente y resistí que la banda te gire.
+kine|movilidad|Cadera|90-90 de cadera|2|8|Sentado con ambas piernas a 90° (una adelante, otra al costado), girá el torso hacia la pierna de adelante y cambiá de lado.
+kine|movilidad|Cadera|Estiramiento de flexores de cadera (caballero)|2|30s|En posición de caballero, apretá el glúteo de la pierna trasera y llevá la cadera adelante.
+kine|movilidad|Cadera|Mariposa (aductores)|2|30s|Sentado con plantas de pies juntas, dejá caer las rodillas a los costados con espalda recta.
+kine|movilidad|Cadera|Paloma (piriforme/glúteo)|2|30s|Una pierna flexionada adelante y la otra estirada atrás; inclinate adelante sobre la pierna flexionada.
+kine|activacion|Cadera|Puente de glúteo|3|15|Boca arriba con rodillas flexionadas, empujá con los talones y subí la cadera apretando glúteos 2s.
+kine|activacion|Cadera|Almeja (clamshell) con banda|3|15|De costado con rodillas flexionadas y banda sobre ellas, abrí la rodilla de arriba sin mover la pelvis.
+kine|activacion|Cadera|Caminata lateral con banda|3|12 pasos|Con banda en rodillas o tobillos y semi-sentadilla, dá pasos laterales manteniendo tensión.
+kine|auxiliares|Cadera|Elevación de pierna recta lateral|3|15|De costado, elevá la pierna estirada unos 30° sin rotar la cadera hacia atrás y bajá lento.
+kine|auxiliares|Cadera|Hip thrust|3|10|Con la espalda alta apoyada en un banco, empujá la barra o el peso hacia arriba con la cadera y apretá glúteos arriba.
+kine|movilidad|Rodilla|Flexión de rodilla deslizando talón|2|15|Boca arriba, deslizá el talón hacia la cola doblando la rodilla y volvé a estirar.
+kine|movilidad|Rodilla|Extensión pasiva con toalla bajo talón|2|60s|Sentado con el talón apoyado en una toalla enrollada, dejá que la rodilla baje hacia la extensión completa.
+kine|activacion|Rodilla|Cuádriceps isométrico (set de cuádriceps)|3|10s|Boca arriba con la pierna estirada, apretá el muslo empujando la rodilla contra el piso.
+kine|activacion|Rodilla|Elevación de pierna recta (SLR)|3|12|Boca arriba, con rodilla estirada y cuádriceps firme, subí la pierna hasta la altura de la otra rodilla.
+kine|activacion|Rodilla|Extensión terminal de rodilla con banda (TKE)|3|15|Con la banda detrás de la rodilla, pasá de rodilla semi-flexionada a estirada bloqueando con el cuádriceps.
+kine|auxiliares|Rodilla|Sentadilla en pared (isométrica)|3|30s|Espalda apoyada en la pared, bajá hasta unos 60-90° de rodilla y sostené.
+kine|auxiliares|Rodilla|Step-up lateral|3|10|Subí de costado a un cajón bajo controlando que la rodilla siga la línea del pie; bajá lento.
+kine|auxiliares|Rodilla|Curl femoral nórdico asistido|3|6|De rodillas con los pies sujetos, dejate caer hacia adelante lo más lento posible y ayudate con las manos.
+kine|movilidad|Tobillo y pie|Círculos de tobillo|2|10|Sentado, con la pierna elevada, dibujá círculos grandes con el pie en ambos sentidos.
+kine|movilidad|Tobillo y pie|Dorsiflexión en pared (knee-to-wall)|2|10|A unos 10 cm de la pared, llevá la rodilla hacia la pared sin despegar el talón.
+kine|movilidad|Tobillo y pie|Estiramiento de gemelo en pared|2|30s|Pierna de atrás estirada con el talón apoyado, inclinate hacia la pared.
+kine|activacion|Tobillo y pie|Pie corto (short foot)|3|10|Sin encoger los dedos, acercá la base del dedo gordo al talón formando el arco del pie, sostené 5s.
+kine|activacion|Tobillo y pie|Alfabeto con el pie|2|1 vuelta|Sentado, dibujá las letras del abecedario en el aire moviendo solo el tobillo.
+kine|auxiliares|Tobillo y pie|Elevación de talones (gemelos)|3|15|De pie, subí en puntas de pie lento, pausa arriba y bajá en 3 segundos.
+kine|auxiliares|Tobillo y pie|Equilibrio monopodal|3|30s|Parate en una pierna con la rodilla levemente flexionada; para dificultar, cerrá los ojos o usá superficie inestable.
+entr|movilidad|Cadera|90-90 de cadera|2|8|Sentado con ambas piernas a 90°, girá de una pierna a la otra pasando por el centro sin usar las manos.
+entr|movilidad|Cadera|Sentadilla profunda con apoyo (goblet pry)|2|30s|Bajá a sentadilla profunda con un disco al pecho y empujá las rodillas hacia afuera con los codos.
+entr|movilidad|Hombro|Pasaje de palo (shoulder dislocates)|2|10|Con un palo o banda con agarre ancho, llevá los brazos de adelante hacia atrás con codos estirados.
+entr|movilidad|Columna dorsal|Rotación torácica en cuadrupedia|2|10|En cuatro apoyos, mano detrás de la nuca; girá abriendo el codo al techo.
+entr|movilidad|Tobillo y pie|Dorsiflexión de tobillo en pared|2|10|Rodilla hacia la pared sin levantar el talón.
+entr|movilidad|General|Caminata del oso (inchworm)|2|8|De pie, bajá las manos al piso, caminá hasta plancha, volvé con los pies a las manos y subí.
+entr|movilidad|General|Estiramiento del mundo (world's greatest stretch)|2|6|En zancada profunda, apoyá la mano interna, rotá el torso abriendo el brazo al techo y volvé.
+entr|activacion|Core|Dead bug|3|10|Boca arriba, brazos y rodillas arriba; bajá brazo y pierna contrarios sin despegar la lumbar.
+entr|activacion|Core|Plancha frontal|3|30s|Antebrazos y puntas de pies apoyados, cuerpo en línea y abdomen firme.
+entr|activacion|Core|Plancha lateral|3|20s|De costado sobre el antebrazo, cadera elevada, cuerpo recto.
+entr|activacion|Core|Pallof press|3|12|De costado a una banda anclada, estirá los brazos al frente sin dejar que el torso gire.
+entr|activacion|Core|Bird-dog|3|10|En cuatro apoyos, estirá brazo y pierna contrarios y mantené el torso quieto.
+entr|activacion|Glúteo|Puente de glúteo|3|15|Boca arriba, empujá con talones y subí la cadera apretando glúteos.
+entr|activacion|Glúteo|Caminata lateral con banda|3|12 pasos|Banda en rodillas, semi-sentadilla y pasos laterales continuos.
+entr|activacion|Hombro|Face pull con banda|3|15|Tirá la banda hacia la cara abriendo los codos y llevando las manos a los costados de la cabeza.
+entr|activacion|Hombro|Retracción escapular con banda|3|15|Tirá de la banda juntando los omóplatos sin encoger los hombros.
+entr|potencia|Pierna|Sentadilla con barra|4|6|Barra apoyada sobre la espalda alta, bajá con la espalda firme hasta romper paralelo y subí empujando el piso.
+entr|potencia|Pierna|Sentadilla goblet|3|10|Sostené una pesa al pecho, bajá con el torso erguido y rodillas hacia afuera.
+entr|potencia|Pierna|Peso muerto convencional|4|5|Barra sobre los pies; con la espalda neutra, empujá el piso y extendé cadera y rodillas a la vez.
+entr|potencia|Pierna|Peso muerto rumano|3|8|De pie con barra, llevá la cadera atrás con rodillas casi estiradas hasta sentir los isquios y volvé.
+entr|potencia|Pierna|Prensa de piernas|4|10|Sentado en la máquina, empujá la plataforma sin bloquear las rodillas y bajá controlado.
+entr|potencia|Pierna|Zancada caminando|3|10 por lado|Dá un paso largo, bajá la rodilla trasera casi al piso y empujá para pasar al siguiente paso.
+entr|potencia|Pierna|Sentadilla búlgara|3|8 por lado|Pie trasero apoyado en un banco; bajá en vertical con la pierna de adelante y subí empujando.
+entr|potencia|Pierna|Hip thrust con barra|4|8|Espalda alta en un banco, la barra sobre la cadera; empujá hacia arriba y apretá glúteos.
+entr|potencia|Pecho|Press de banca con barra|4|6|Acostado en banco, bajá la barra al pecho con codos a unos 45° y empujá hacia arriba.
+entr|potencia|Pecho|Press inclinado con mancuernas|3|8|En banco inclinado, empujá las mancuernas hacia arriba juntándolas arriba sin chocar.
+entr|potencia|Pecho|Flexiones de brazos|3|12|En plancha con manos al ancho de los hombros, bajá el pecho al piso con el cuerpo recto y empujá.
+entr|potencia|Espalda|Dominadas|4|6|Colgado de la barra, tirá hasta pasar el mentón llevando codos hacia las costillas y bajá controlado.
+entr|potencia|Espalda|Remo con barra|4|8|Torso inclinado con la espalda neutra, tirá la barra hacia el abdomen y bajá lento.
+entr|potencia|Espalda|Jalón al pecho|3|10|Sentado en la polea, tirá de la barra hasta la clavícula juntando omóplatos.
+entr|potencia|Hombro|Press militar con barra|4|6|De pie, empujá la barra desde los hombros hasta arriba de la cabeza con glúteos y abdomen firmes.
+entr|potencia|Hombro|Press con mancuernas sentado|3|8|Sentado con respaldo, empujá las mancuernas hacia arriba sin arquear la espalda.
+entr|auxiliares|Pierna|Curl femoral en máquina|3|12|Boca abajo, flexioná las rodillas llevando los talones a la cola y bajá lento.
+entr|auxiliares|Pierna|Extensión de cuádriceps|3|12|Sentado en máquina, estirá las rodillas hasta arriba y bajá controlado.
+entr|auxiliares|Pierna|Elevación de talones|4|15|Subí en puntas de pie con pausa arriba y bajá lento.
+entr|auxiliares|Hombro|Elevaciones laterales|3|12|Con mancuernas a los costados, elevá los brazos hasta la altura de los hombros con codos levemente flexionados.
+entr|auxiliares|Hombro|Pájaros (deltoides posterior)|3|12|Torso inclinado, abrí los brazos a los costados con mancuernas livianas.
+entr|auxiliares|Brazo|Curl de bíceps con mancuernas|3|10|De pie, flexioná los codos subiendo las mancuernas sin balancear el cuerpo.
+entr|auxiliares|Brazo|Extensión de tríceps en polea|3|12|Con codos pegados al cuerpo, empujá la cuerda o barra hacia abajo hasta estirar los brazos.
+entr|auxiliares|Brazo|Fondos en banco|3|10|Manos apoyadas en un banco detrás, bajá flexionando codos y subí empujando.
+entr|auxiliares|Core|Elevación de piernas colgado|3|10|Colgado de la barra, subí las piernas rectas o flexionadas controlando sin balanceo.
+entr|auxiliares|Core|Rueda abdominal|3|8|De rodillas, rodá hacia adelante con el abdomen firme y volvé sin que la cadera caiga.
+entr|auxiliares|Core|Paseo del granjero|3|20m|Caminá con una carga pesada en cada mano, torso erguido.`;
 function cargarPool(silent){
-  const ex=new Set(S.ejercicios.map(e=>e.bloque+'|'+e.nombre.toLowerCase()));let n=0;
-  for(const [b,P] of Object.entries(POOL))for(const [g,lst] of Object.entries(P.g))lst.forEach(s=>{
-    const [nombre,se,re]=s.split('|'),k=b+'|'+nombre.toLowerCase();
-    if(ex.has(k))return;ex.add(k);
-    S.ejercicios.push({id:uid(),bloque:b,grupo:g,nombre,series:se||P.d[0],reps:re||P.d[1],notas:''});n++});
-  S.poolCargado=true;save();route();
-  if(!silent)alert(n?`Se agregaron ${n} ejercicios a tu biblioteca. Podés editarlos o borrar los que no uses.`:'Ya tenías todos los ejercicios sugeridos.');
+  const have=new Set(S.ejercicios.map(e=>(e.area||'entr')+'|'+e.bloque+'|'+e.nombre.toLowerCase()));
+  let n=0;
+  POOL.split('\n').forEach(l=>{
+    const [area,bloque,grupo,nombre,series,reps,desc]=l.split('|');
+    if(!nombre)return;
+    const k=area+'|'+bloque+'|'+nombre.toLowerCase();
+    if(have.has(k))return;
+    // completar descripción de ejercicios viejos con el mismo nombre
+    const viejo=S.ejercicios.find(e=>!e.desc&&!e.area&&e.nombre.toLowerCase()===nombre.toLowerCase());
+    if(viejo&&area==='entr'){viejo.area='entr';viejo.desc=desc;if(!viejo.grupo)viejo.grupo=grupo;return}
+    S.ejercicios.push({id:uid(),area,bloque,grupo,nombre,series,reps,notas:'',desc});n++;
+  });
+  S.ejercicios.forEach(e=>{if(!e.area)e.area='entr'});
+  S.poolCargado=true;S.poolV2=true;save();route();
+  if(!silent)alert(n?`Se agregaron ${n} ejercicios sugeridos.`:'Ya tenés todos los ejercicios sugeridos.');
 }
-
-
 /* ====== PACIENTES (kinesiología) ====== */
 const ESTADOS={activo:'Activo',pausa:'En pausa',alta:'De alta'};
 const TIPOS={particular:'Particular',os:'Obra social',gratis:'Sin cargo'};
@@ -832,7 +969,7 @@ function pdfRutina(id){
   <div class="meta">${(a.edad||calcEdad(a.nac))?esc(a.edad||calcEdad(a.nac))+' años · ':''}Objetivo: ${esc(a.objetivos||(a.cl&&a.cl.obj))||'–'} · ${fdate(hoy())}</div>
   ${a.rutina.dias.map(d=>`<h2>${esc(d.nombre)}</h2>`+BLOQUES.map(([b,l])=>d[b].length?`<h3>${l}</h3>
   <table><tr><th>Ejercicio</th><th>Series</th><th>Reps</th><th>Kg</th><th>Notas</th></tr>
-  ${d[b].map(e=>`<tr><td>${esc(e.nombre)}</td><td>${esc(e.series)}</td><td>${esc(e.reps)}</td><td>${esc(e.kg)}</td><td>${esc(e.notas)}</td></tr>`).join('')}</table>`:'').join('')).join('')}`;
+  ${d[b].map(e=>`<tr><td>${esc(e.nombre)}${e.desc?`<br><small style="color:#555">${esc(e.desc)}</small>`:""}</td><td>${esc(e.series)}</td><td>${esc(e.reps)}</td><td>${esc(e.kg)}</td><td>${esc(e.notas)}</td></tr>`).join('')}</table>`:'').join('')).join('')}`;
   setTimeout(()=>window.print(),100);
 }
 function csvRutina(id){
