@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Biokinetic">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Biokinetic</title>
 <style>
 :root{--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e8edf3;--blue:#2563eb;--green:#10b981;--acc:#34d399;--dark:#0f172a;--ok:#059669;--bad:#dc2626;--mov:#10b981;--act:#06b6d4;--pri:#2563eb}
@@ -108,16 +114,63 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   #print th{background:#eee}
   #print .meta{color:#444;margin-bottom:6px}
 }
+#bnav{display:none}
+details.fs{border-top:1px solid var(--line);padding:4px 0}
+details.fs>summary{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 0;list-style:none}
+details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::after{content:"▴"}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0f172a;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:50;display:flex;gap:12px;align-items:center;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:transparent;color:#6ee7b7;padding:0 4px;min-height:0;text-decoration:underline}
+.qa{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.qa button{white-space:nowrap;border-radius:99px}
+.big{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px;margin-bottom:8px;border-radius:14px;font-size:16px}
+.big i{font-style:normal;font-size:24px}
+@media(max-width:700px){
+  header nav{display:none}
+  #bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:9;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  #bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);text-decoration:none;font-size:11px;font-weight:600;padding:4px 0;border-radius:12px}
+  #bnav a i{font-style:normal;font-size:22px;line-height:1}
+  #bnav a.on{color:var(--blue)}
+  main{padding-bottom:96px}
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92vh}
+  #toast{bottom:84px}
+}
+@media(pointer:coarse){
+  button{min-height:44px}button.sm,button.ghost{min-width:44px}
+  .chipsel button,.tabs button{min-height:40px}.rb{min-height:40px}.mic{min-height:38px}
+  input,select,textarea{font-size:16px}
+  .exi{gap:10px}
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0b1220;--card:#131c2e;--ink:#e7edf7;--mut:#94a3b8;--line:#22304a;--dark:#e7edf7}
+  header,#bnav{background:#0f172a}
+  nav a:hover{background:#1b2740}nav a.on,#bnav a.on{color:#93c5fd}nav a.on{background:#172554}
+  button.sec{background:#1e2a44;color:var(--ink)}
+  button.bad{background:#450a0a;color:#fca5a5}
+  input,textarea,select{background:#0f172a;border-color:#2a3a58;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{outline-color:#1d4ed8}
+  .av,.num,.mic{background:#172554}
+  .tabs button,.chipsel button{background:#1b2740;color:#cbd5e1;border-color:var(--line)}
+  .tag,.chips span{background:#1b2740;color:#cbd5e1}
+  .rb{background:#1e2a44;color:var(--ink)}
+  .badge.pag{background:#064e3b;color:#6ee7b7}.badge.pen{background:#431407;color:#fdba74}
+  .warn{background:#431407;color:#fdba74}
+  dialog{background:var(--card);color:var(--ink)}
+  .pbar{background:#22304a}
+  #toast{background:#e7edf7;color:#0f172a}#toast button{color:#047857}
+}
+@media print{:root{--ink:#000}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand" onclick="location.hash=''">BIO<span>KINETIC</span></div>
-  <nav><a href="#" id="nav_a">Alumnos</a><a href="#/pacientes" id="nav_k">Pacientes</a><a href="#/agenda" id="nav_g">Agenda</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/ejercicios" id="nav_e">Ejercicios</a><a href="#/glosario" id="nav_p">Glosario</a></nav>
+  <div class="brand" onclick="location.hash='#/agenda'">BIO<span>KINETIC</span></div>
+  <nav><a href="#/agenda" id="nav_g">Hoy</a><a href="#" id="nav_a">Alumnos</a><a href="#/pacientes" id="nav_k">Pacientes</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/ejercicios" id="nav_e">Ejercicios</a><a href="#/evidencia" id="nav_v">Evidencia</a><a href="#/glosario" id="nav_p">Glosario</a></nav>
   <span id="sync"></span>
   <button class="ghost" onclick="abrirMenu()">⋯</button>
 </header>
 <main id="app"></main>
+<nav id="bnav"><a href="#/agenda" id="bn_g"><i>🏠</i>Hoy</a><a href="#" id="bn_a"><i>💪</i>Alumnos</a><a href="#/pacientes" id="bn_k"><i>🩺</i>Pacientes</a><a href="#/rutinas" id="bn_r"><i>📋</i>Rutinas</a><a href="#" id="bn_m" onclick="abrirMas();return false"><i>⋯</i>Más</a></nav>
 <div id="print"></div>
 
 <dialog id="menu">
@@ -138,14 +191,14 @@ const KEY='gym_v1';
 let S=JSON.parse(localStorage.getItem(KEY)||'{"alumnos":[]}');
 const norm=()=>{
   const K=['movilidad','activacion','potencia','auxiliares'];
-  S.alumnos=S.alumnos||[];S.pacientes=S.pacientes||[];S.ejercicios=S.ejercicios||[];S.glosario=S.glosario||[];S.papelera=S.papelera||[];
+  S.alumnos=S.alumnos||[];S.pacientes=S.pacientes||[];S.ejercicios=S.ejercicios||[];S.glosario=S.glosario||[];S.evidencia=S.evidencia||[];S.papelera=S.papelera||[];
   S.pacientes.forEach(p=>{p.sesiones=p.sesiones||[];p.os=p.os||{};p.cl=p.cl||{};p.estado=p.estado||'activo'});
   S.ejercicios.forEach(e=>{if(e.bloque==='principal')e.bloque='potencia'});
   [...S.alumnos,...S.pacientes].forEach(a=>{a.pagos=a.pagos||{};a.rutina=a.rutina||{dias:[{nombre:'Día 1'}]};
     a.rutina.dias.forEach(d=>{if(d.principal){d.potencia=(d.potencia||[]).concat(d.principal);delete d.principal}K.forEach(k=>d[k]=d[k]||[])})});
   const lim=Date.now()-30*864e5;S.papelera=S.papelera.filter(a=>(a._del||0)>lim);
 };
-let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdia:0,q:'',rq:'',ea:'entr',ej:'todas',eb:'todos',eq:'',gq:'',ptab:'resumen',pq:'',pe:'todos'};
+let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdia:0,q:'',rq:'',vc:'todas',vq:'',vf:false,ea:'entr',ej:'todas',eb:'todos',eq:'',gq:'',ptab:'resumen',pq:'',pe:'todos'};
 
 /* ====== SINCRONIZACIÓN (Firebase) ====== */
 const FIREBASE_CONFIG = {apiKey:"AIzaSyA3YJOcTKxBrxPW2WcKJB7FKgrLvpvh8KI",authDomain:"gimnasio-65b21.firebaseapp.com",projectId:"gimnasio-65b21",storageBucket:"gimnasio-65b21.firebasestorage.app",messagingSenderId:"716908198881",appId:"1:716908198881:web:d31ea4ee3ef59a9963b0a0"};
@@ -236,10 +289,12 @@ const cobHtml=()=>{let t=0;const m={};S.alumnos.forEach(a=>{const v=a.pagos[mesK
 
 function route(){
   const h=location.hash;
-  const sec=h.startsWith('#/agenda')?'g':h.startsWith('#/ejercicios')?'e':h.startsWith('#/glosario')?'p':(h.startsWith('#/pacientes')||h.startsWith('#/p/'))?'k':(h.startsWith('#/rutinas')||h.startsWith('#/r/'))?'r':'a';
-  ['a','k','g','r','e','p'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');
+  const sec=h.startsWith('#/evidencia')?'v':h.startsWith('#/agenda')?'g':h.startsWith('#/ejercicios')?'e':h.startsWith('#/glosario')?'p':(h.startsWith('#/pacientes')||h.startsWith('#/p/'))?'k':(h.startsWith('#/rutinas')||h.startsWith('#/r/'))?'r':'a';
+  ['a','k','g','r','e','v','p'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');
+  ['a','k','g','r'].forEach(k=>document.getElementById('bn_'+k).className=k===sec?'on':'');document.getElementById('bn_m').className='ev'.includes(sec)||sec==='p'?'on':'';
   if(FIREBASE_CONFIG&&!cloud.user)return renderLogin();
   if(h.startsWith('#/agenda'))return renderAgenda();
+  if(h.startsWith('#/evidencia'))return renderEvidencia();
   if(h.startsWith('#/ejercicios'))return renderEjercicios();
   if(h.startsWith('#/glosario'))return renderGlosario();
   if(h.startsWith('#/pacientes'))return renderPacientes();
@@ -297,6 +352,38 @@ function renderRutinas(){
   document.getElementById('rq').oninput=e=>{ui.rq=e.target.value;const p=e.target.selectionStart;renderRutinas();const n=document.getElementById('rq');n.focus();n.setSelectionRange(p,p)};
 }
 
+/* ====== UX: AVISOS, MENÚ MÁS, ACCESOS RÁPIDOS ====== */
+let _tt;
+function toast(msg,undo){
+  let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}
+  t.innerHTML=esc(msg)+(undo?' <button onclick="window._undo()">Deshacer</button>':'');
+  window._undo=()=>{if(undo)undo();t.classList.remove('on')};
+  t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),undo?6000:2200);
+}
+function abrirMas(){
+  dlg.onclose=null;
+  dlg.innerHTML=`<h3 style="margin-top:0">Más</h3>
+  <button class="big" onclick="dlg.close();location.hash='#/ejercicios'"><i>🏋️</i>Ejercicios</button>
+  <button class="big" onclick="dlg.close();location.hash='#/evidencia'"><i>🔬</i>Evidencia científica</button>
+  <button class="big" onclick="dlg.close();location.hash='#/glosario'"><i>📖</i>Glosario</button>
+  <button class="big" onclick="dlg.close();abrirMenu()"><i>💾</i>Copia de seguridad y papelera</button>
+  <div class="row" style="margin-top:6px"><button class="sec" onclick="dlg.close()">Cerrar</button></div>`;
+  dlg.showModal();
+}
+function pickPaciente(){
+  dlg.onclose=null;
+  const act=S.pacientes.filter(p=>p.estado==='activo').sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre));
+  if(!act.length){alert('Primero cargá un paciente activo.');return}
+  dlg.innerHTML=`<h3 style="margin-top:0">¿Para qué paciente?</h3>
+  <input id="pp_q" placeholder="Buscar…" oninput="drawPP()"><div id="pp_l" style="max-height:50vh;overflow:auto;margin-top:8px"></div>
+  <div class="row" style="margin-top:10px"><button class="sec" onclick="dlg.close()">Cancelar</button></div>`;
+  dlg.showModal();drawPP();
+}
+function drawPP(){
+  const q=document.getElementById('pp_q').value.toLowerCase();
+  document.getElementById('pp_l').innerHTML=S.pacientes.filter(p=>p.estado==='activo'&&(p.nombre+' '+p.apellido).toLowerCase().includes(q)).sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre))
+    .map(p=>`<button class="big" onclick="dlg.close();formSesion('${p.id}','')"><div class="av">${esc((p.nombre[0]||'')+(p.apellido[0]||'')).toUpperCase()}</div>${esc(p.apellido)}, ${esc(p.nombre)}</button>`).join('')||'<div class="empty">Sin resultados</div>';
+}
 /* ====== AGENDA: TURNOS + CUOTAS ====== */
 const ldate=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const difDias=f=>Math.round((new Date(f+'T12:00:00')-new Date(ldate()+'T12:00:00'))/864e5);
@@ -338,7 +425,8 @@ function renderAgenda(){
       <div class="grow" onclick="location.hash='#/a/${a.id}'" style="cursor:pointer"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b><div class="sub">${a.cuota?fm(a.cuota):'sin monto cargado'}</div></div>
       ${a.tel?`<button class="sec sm" onclick="wspCuota('${a.id}')">💬</button>`:''}<button class="ok sm" onclick="togglePago('${a.id}')">Cobrar</button></div>`).join(''):'<div class="sub">🎉 Todos los alumnos están al día.</div>'}</div>`;
   const deudas=deu.length?`<div class="card"><h3 style="margin-top:0">Pacientes con saldo pendiente <span class="cnt" style="--c:#ef4444">${deu.length}</span></h3>${deu.map(x=>`<div class="exi" onclick="location.hash='#/p/${x.p.id}'" style="cursor:pointer"><div class="grow"><b>${esc(x.p.apellido)}, ${esc(x.p.nombre)}</b></div><span class="badge pen">${fm(x.d)}</span></div>`).join('')}</div>`:'';
-  document.getElementById('app').innerHTML=`${bannerCopia()}<h2 class="t">Agenda</h2>
+  document.getElementById('app').innerHTML=`${bannerCopia()}<h2 class="t" style="margin-bottom:2px">Hoy</h2><div class="sub" style="margin:0 0 12px;text-transform:capitalize">${DSEM[new Date().getDay()]} ${fdate(ldate()).slice(0,5)}</div>
+  <div class="qa"><button class="acc" onclick="pickPaciente()">+ Sesión</button><button class="sec" onclick="formAlumno()">+ Alumno</button><button class="sec" onclick="formPaciente('')">+ Paciente</button><button class="sec" onclick="formEvidencia()">+ Estudio</button></div>
   <div class="hero"><div><b>${tr.filter(x=>x.d===0).length}</b><span>turnos hoy</span></div><div><b>${tr.filter(x=>x.d>=0&&x.d<=7).length}</b><span>en los próximos 7 días</span></div><div><b>${pend.length}</b><span>cuotas pendientes</span></div></div>
   <h3 class="t" style="margin:16px 0 8px">🩺 Turnos de pacientes</h3>${turnos}
   <h3 class="t" style="margin:16px 0 8px">💳 Cobros</h3>${cuotas}${deudas}`;
@@ -368,7 +456,7 @@ function renderLista(){
 function togglePago(id,k=mesKey()){
   const a=get(id);
   if(a.pagos[k]){if(confirm('¿Marcar este mes como pendiente? Se borra el medio de pago registrado.')){delete a.pagos[k];save();route()}return}
-  pedirPago('Pago de '+mesName(k)+' · '+a.nombre,a.cuota||'',r=>{a.pagos[k]={m:r.metodo,monto:r.monto,f:r.f};if(r.monto)a.cuota=r.monto;save();route()});
+  pedirPago('Pago de '+mesName(k)+' · '+a.nombre,a.cuota||'',r=>{a.pagos[k]={m:r.metodo,monto:r.monto,f:r.f};if(r.monto)a.cuota=r.monto;save();route();toast('Pago registrado ✓')});
 }
 const pmBtns=()=>Object.entries(MN).map(([k,l])=>`<button type="button" class="${ui.pm===k?'on':''}" onclick="ui.pm='${k}';document.getElementById('pm_b').innerHTML=pmBtns()">${l}</button>`).join('');
 function pedirPago(titulo,monto0,cb){
@@ -402,7 +490,7 @@ function guardarAlumno(id){
   const datos={nombre:v('nombre'),apellido:v('apellido'),edad:v('edad'),tel:v('tel'),objetivos:v('objetivos'),historia:v('historia')};
   if(id)Object.assign(get(id),datos);
   else{const n={id:uid(),...datos,pagos:{},rutina:nuevaRutina()};S.alumnos.push(n);location.hash='#/a/'+n.id}
-  save();dlg.close();route();
+  save();dlg.close();route();toast('Guardado ✓');
 }
 
 /* ====== ALUMNOS: DETALLE ====== */
@@ -632,11 +720,9 @@ function guardarEj(id){
   if(!v('nombre'))return alert('Poné el nombre del ejercicio');
   const d={nombre:v('nombre'),area:v('area'),bloque:v('bloque'),grupo:v('grupo'),series:v('series'),reps:v('reps'),notas:v('notas'),desc:v('desc')};
   if(id)Object.assign(S.ejercicios.find(x=>x.id===id),d);else S.ejercicios.push({id:uid(),...d});
-  save();dlg.close();route();
+  save();dlg.close();route();toast('Guardado ✓');
 }
-function borrarEj(id){
-  const e=S.ejercicios.find(x=>x.id===id);
-  if(confirm(`¿Borrar “${e.nombre}” de tu biblioteca?\nLas rutinas que ya lo tienen no cambian.`)){S.ejercicios=S.ejercicios.filter(x=>x.id!==id);save();route()}
+function borrarEj(id){const i=S.ejercicios.findIndex(x=>x.id===id),x=S.ejercicios[i];S.ejercicios.splice(i,1);save();route();toast("Ejercicio borrado",()=>{S.ejercicios.splice(i,0,x);save();route()})
 }
 /* ====== POOL SUGERIDO ====== */
 const POOL=`kine|movilidad|Cuello|Rotación cervical activa|2|10|Sentado y erguido, girá la cabeza hacia un lado sin elevar hombros, volvé al centro y cambiá de lado.
@@ -840,18 +926,24 @@ function formPaciente(id){
   const o=p.os||{};
   dlg.onclose=null;
   dlg.innerHTML=`<h3 style="margin-top:0">${id?'Editar':'Nuevo'} paciente</h3>
-  <div class="gh" style="margin-top:0">Datos personales</div>
+  <details class="fs" open><summary>Datos personales</summary>
   ${fld('nombre','Nombre',p.nombre)}${fld('apellido','Apellido',p.apellido)}
-  <div class="row"><div class="grow">${fld('dni','DNI',p.dni)}</div><div class="grow">${fld('nac','Fecha de nacimiento',p.nac,'date')}</div></div>
-  <div class="row"><div class="grow">${fld('tel','WhatsApp / teléfono',p.tel,'tel','54911…')}</div><div class="grow">${fld('email','Email',p.email,'email')}</div></div>
+  <div class="row"><div class="grow">${fld('tel','WhatsApp / teléfono',p.tel,'tel','54911…')}</div><div class="grow">${fld('dni','DNI',p.dni)}</div></div>
+  </details>
+  <details class="fs" open><summary>Próximo turno</summary>
+  <div class="row"><div class="grow">${fld('turno','Fecha',p.turno,'date')}</div><div class="grow">${fld('turnoH','Hora',p.turnoH,'time')}</div></div>
+  </details>
+  <details class="fs"><summary>Más datos</summary>
+  <div class="row"><div class="grow">${fld('nac','Fecha de nacimiento',p.nac,'date')}</div><div class="grow">${fld('email','Email',p.email,'email')}</div></div>
   ${fld('domicilio','Domicilio',p.domicilio)}${fld('ocupacion','Ocupación / actividad física',p.ocupacion)}${fld('emergencia','Contacto de emergencia (nombre y teléfono)',p.emergencia)}
-  <div class="row"><div class="grow">${fld('turno','Próximo turno (fecha)',p.turno,'date')}</div><div class="grow">${fld('turnoH','Hora',p.turnoH,'time')}</div></div>
   <label>Estado</label><select id="f_estado">${Object.entries(ESTADOS).map(([k,l])=>`<option value="${k}" ${p.estado===k?'selected':''}>${l}</option>`).join('')}</select>
-  <div class="gh">Cobertura</div>
+  </details>
+  <details class="fs" ${o.nombre?'open':''}><summary>Cobertura (obra social)</summary>
   ${fld('osn','Obra social / prepaga (vacío = particular)',o.nombre,'text','Ej: OSDE, PAMI, Swiss Medical…')}
   <div class="row"><div class="grow">${fld('osp','Plan',o.plan)}</div><div class="grow">${fld('osa','N° de afiliado',o.afiliado)}</div></div>
   ${fld('osm','Médico derivante',o.medico)}
   <div class="row"><div class="grow">${fld('osc','Sesiones autorizadas',o.autorizadas,'number')}</div><div class="grow">${fld('osv','Vencimiento de la orden',o.vence,'date')}</div></div>
+  </details>
   <div class="row" style="margin-top:14px"><button class="acc" onclick="guardarPaciente('${id||''}')">Guardar</button><button class="sec" onclick="dlg.close()">Cancelar</button></div>`;
   dlg.showModal();
 }
@@ -862,7 +954,7 @@ function guardarPaciente(id){
     os:{nombre:v('osn'),plan:v('osp'),afiliado:v('osa'),medico:v('osm'),autorizadas:v('osc'),vence:v('osv')}};
   if(id)Object.assign(getP(id),d);
   else{const n={id:uid(),...d,cl:{},sesiones:[],pagos:{},rutina:nuevaRutina()};S.pacientes.push(n);location.hash='#/p/'+n.id}
-  save();dlg.close();route();
+  save();dlg.close();route();toast('Guardado ✓');
 }
 function borrarPaciente(id){
   const p=getP(id);
@@ -887,7 +979,7 @@ function formClinica(id){
 function guardarClinica(id){
   const v=k=>document.getElementById('c_'+k).value.trim();
   getP(id).cl={motivo:v('motivo'),diag:v('diag'),zona:v('zona'),inicio:v('inicio'),antec:v('antec'),medic:v('medic'),alerg:v('alerg'),obj:v('obj'),obs:v('obs'),consent:document.getElementById('c_consent').checked,consentF:v('consentF')};
-  save();dlg.close();route();
+  save();dlg.close();route();toast('Guardado ✓');
 }
 const evaBtns=()=>Array.from({length:11},(_,n)=>`<button type="button" class="rb ${ui.sv.eva===n?'on':''}" style="--c:${evaCol(n)}" onclick="setEva(${n})">${n}</button>`).join('');
 function setEva(n){ui.sv.eva=ui.sv.eva===n?-1:n;document.getElementById('eva_b').innerHTML=evaBtns()}
@@ -914,9 +1006,9 @@ function guardarSesion(pid,sid){
   const p=getP(pid),v=k=>document.getElementById('s_'+k).value.trim();
   const d={f:v('f')||hoy(),tipo:v('tipo'),eva:ui.sv.eva<0?'':ui.sv.eva,notas:v('notas'),trat:v('trat'),tarea:v('tarea'),prox:v('prox'),proxH:document.getElementById('s_proxH').value,monto:v('monto'),metodo:v('metodo'),pagado:document.getElementById('s_pag').checked};
   if(sid)Object.assign(p.sesiones.find(x=>x.id===sid),d);else p.sesiones.push({id:uid(),ts:Date.now(),...d});
-  save();dlg.close();route();
+  save();dlg.close();route();toast('Guardado ✓');
 }
-function borrarSesion(pid,sid){if(confirm('¿Borrar esta sesión?')){const p=getP(pid);p.sesiones=p.sesiones.filter(x=>x.id!==sid);save();route()}}
+function borrarSesion(pid,sid){const p=getP(pid),i=p.sesiones.findIndex(x=>x.id===sid),x=p.sesiones[i];p.sesiones.splice(i,1);save();route();toast("Sesión borrada",()=>{p.sesiones.splice(i,0,x);save();route()})}
 function cobrarSesion(pid,sid){
   const s=getP(pid).sesiones.find(x=>x.id===sid);
   pedirPago('Cobro de sesión del '+fdate(s.f),s.monto,r=>{s.pagado=true;s.metodo=r.metodo;if(r.monto)s.monto=r.monto;s.fpago=r.f;save();route()});
@@ -964,9 +1056,9 @@ function guardarTermino(id){
   const t=document.getElementById('g_t').value.trim(),d=document.getElementById('g_d').value.trim();
   if(!t)return alert('Poné el término');
   if(id)Object.assign(S.glosario.find(x=>x.id===id),{termino:t,definicion:d});else S.glosario.push({id:uid(),termino:t,definicion:d});
-  save();dlg.close();route();
+  save();dlg.close();route();toast('Guardado ✓');
 }
-function borrarTermino(id){const g=S.glosario.find(x=>x.id===id);if(confirm(`¿Borrar “${g.termino}” del glosario?`)){S.glosario=S.glosario.filter(x=>x.id!==id);save();route()}}
+function borrarTermino(id){const i=S.glosario.findIndex(g=>g.id===id),x=S.glosario[i];S.glosario.splice(i,1);save();route();toast("Término borrado",()=>{S.glosario.splice(i,0,x);save();route()})}
 function cargarGlosBase(){
   const ex=new Set(S.glosario.map(g=>g.termino.toLowerCase()));let n=0;
   GLOS_BASE.forEach(([termino,definicion])=>{if(!ex.has(termino.toLowerCase())){S.glosario.push({id:uid(),termino,definicion});n++}});
@@ -1010,6 +1102,85 @@ function importJSON(inp){
     catch{alert('Archivo no válido')}};
   r.readAsText(f);inp.value='';
 }
+/* ====== EVIDENCIA CIENTÍFICA ====== */
+const CATS_EV=['LCA y rodilla','Desgarros musculares','Tendinopatías','Hombro','Columna y lumbar','Cadera','Tobillo y pie','Codo, muñeca y mano','Fuerza y entrenamiento','Dolor','Otros'];
+const TIPOS_EV=['Revisión sistemática / metaanálisis','Ensayo clínico (ECA)','Guía de práctica clínica','Estudio observacional','Consenso de expertos','Revisión narrativa','Otro'];
+const catsEv=()=>[...CATS_EV,...new Set(S.evidencia.map(x=>x.cat).filter(Boolean))].filter((c,i,a)=>a.indexOf(c)===i);
+function renderEvidencia(){
+  const q=ui.vq.toLowerCase(),all=S.evidencia;
+  const lista=all.filter(x=>(ui.vc==='todas'||(x.cat||'Otros')===ui.vc)&&(!ui.vf||x.fav)&&(x.titulo+' '+(x.autores||'')+' '+(x.resumen||'')+' '+(x.notas||'')+' '+(x.revista||'')).toLowerCase().includes(q));
+  const usadas=catsEv().filter(c=>all.some(x=>(x.cat||'Otros')===c));
+  const card=x=>`<div class="exi" style="align-items:flex-start"><div class="grow">
+    <div><b>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.titulo)} ↗</a>`:esc(x.titulo)}</b></div>
+    <div class="sub">${[x.autores,x.revista,x.anio].filter(Boolean).map(esc).join(' · ')}${x.pmid?` · PMID ${esc(x.pmid)}`:''}</div>
+    ${x.tipo?`<span class="tag">${esc(x.tipo)}</span>`:''}
+    ${(x.resumen||x.notas)?`<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--blue);font-size:14px">Ver resumen y notas</summary>
+      ${x.notas?`<div style="margin-top:6px"><div class="sub">Mis conclusiones</div><div style="white-space:pre-wrap">${esc(x.notas)}</div></div>`:''}
+      ${x.resumen?`<div style="margin-top:6px"><div class="sub">Resumen / abstract</div><div style="white-space:pre-wrap;font-size:14px">${esc(x.resumen)}</div></div>`:''}</details>`:''}</div>
+    <button class="sec sm" onclick="favEv('${x.id}')" title="Favorito">${x.fav?'★':'☆'}</button><button class="sec sm" onclick="formEvidencia('${x.id}')">✏️</button><button class="sec sm" onclick="borrarEv('${x.id}')">🗑</button></div>`;
+  const cuerpo=lista.length?(ui.vc==='todas'?usadas:[ui.vc]).map(c=>{const l=lista.filter(x=>(x.cat||'Otros')===c);return l.length?`<div class="card"><h3 style="margin-top:0">${esc(c)} <span class="cnt" style="--c:var(--blue)">${l.length}</span></h3>${l.sort((a,b)=>(b.anio||'').localeCompare(a.anio||'')).map(card).join('')}</div>`:''}).join('')
+    :`<div class="empty card">${all.length?'Sin resultados con ese filtro.':'Todavía no cargaste estudios.<br>Tocá “+ Nuevo estudio” y pegá el PMID de PubMed para autocompletar los datos.'}</div>`;
+  document.getElementById('app').innerHTML=`${bannerCopia()}
+  <div class="row" style="margin-bottom:10px"><h2 class="t grow" style="margin:0">Evidencia científica</h2><button class="acc" onclick="formEvidencia()">+ Nuevo estudio</button></div>
+  <input id="vq" placeholder="Buscar por título, autor, tema o tus notas…" value="${esc(ui.vq)}" style="margin-bottom:8px">
+  <div class="chipsel"><button class="${ui.vc==='todas'&&!ui.vf?'on':''}" onclick="ui.vc='todas';ui.vf=false;route()">Todas (${all.length})</button><button class="${ui.vf?'on':''}" onclick="ui.vf=!ui.vf;route()">★ Favoritos</button>
+    ${usadas.map(c=>`<button class="${ui.vc===c?'on':''}" onclick="ui.vc=this.dataset.c;route()" data-c="${esc(c)}">${esc(c)} (${all.filter(x=>(x.cat||'Otros')===c).length})</button>`).join('')}</div>
+  ${cuerpo}`;
+  const el=document.getElementById('vq');
+  el.oninput=e=>{ui.vq=e.target.value;const p=e.target.selectionStart;renderEvidencia();const n=document.getElementById('vq');n.focus();n.setSelectionRange(p,p)};
+}
+function formEvidencia(id){
+  const x=id?S.evidencia.find(e=>e.id===id):{titulo:'',autores:'',revista:'',anio:'',tipo:'',cat:ui.vc==='todas'?'':ui.vc,link:'',pmid:'',resumen:'',notas:''};
+  dlg.onclose=null;
+  dlg.innerHTML=`<h3 style="margin-top:0">${id?'Editar':'Nuevo'} estudio</h3>
+  <label>PMID o link de PubMed (opcional)</label>
+  <div class="row"><input id="v_pmid" class="grow" value="${esc(x.pmid||'')}" placeholder="Ej: 12345678 o https://pubmed.ncbi.nlm.nih.gov/12345678/"><button class="sec" type="button" id="v_auto" onclick="autoPubmed()">Autocompletar</button></div>
+  <div id="v_msg" class="sub" style="margin-top:4px"></div>
+  <label>Título</label><input id="v_titulo" value="${esc(x.titulo)}">
+  <label>Autores</label><input id="v_autores" value="${esc(x.autores||'')}" placeholder="Ej: Van Melick N, et al.">
+  <div class="row"><div class="grow"><label>Revista</label><input id="v_revista" value="${esc(x.revista||'')}"></div><div style="width:90px"><label>Año</label><input id="v_anio" value="${esc(x.anio||'')}" inputmode="numeric"></div></div>
+  <label>Tipo de estudio</label><select id="v_tipo"><option value="">–</option>${TIPOS_EV.map(t=>`<option ${x.tipo===t?'selected':''}>${t}</option>`).join('')}</select>
+  <label>Categoría</label><input id="v_cat" list="dl_catev" value="${esc(x.cat||'')}" placeholder="Ej: LCA y rodilla"><datalist id="dl_catev">${catsEv().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <label>Link</label><input id="v_link" value="${esc(x.link||'')}" placeholder="https://…">
+  <label>Mis conclusiones / cómo lo aplico</label><textarea id="v_notas" rows="3">${esc(x.notas||'')}</textarea>
+  <label>Resumen / abstract</label><textarea id="v_resumen" style="min-height:120px">${esc(x.resumen||'')}</textarea>
+  <div class="row" style="margin-top:14px"><button class="acc" onclick="guardarEv('${id||''}')">Guardar</button><button class="sec" onclick="dlg.close()">Cancelar</button></div>`;
+  dlg.showModal();
+}
+async function autoPubmed(){
+  const g=k=>document.getElementById('v_'+k),msg=document.getElementById('v_msg');
+  const m=g('pmid').value.match(/\d{5,9}/);
+  if(!m){msg.textContent='Pegá el número PMID o el link de PubMed.';return}
+  const id=m[0];msg.textContent='Buscando en PubMed…';
+  try{
+    const j=await (await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${id}&retmode=json`)).json();
+    const r=j.result&&j.result[id];if(!r||r.error)throw new Error('no encontrado');
+    g('pmid').value=id;g('titulo').value=(r.title||'').replace(/\.$/,'');
+    const au=(r.authors||[]).map(a=>a.name);g('autores').value=au.length>3?au.slice(0,3).join(', ')+', et al.':au.join(', ');
+    g('revista').value=r.fulljournalname||r.source||'';g('anio').value=(r.pubdate||'').slice(0,4);
+    g('link').value='https://pubmed.ncbi.nlm.nih.gov/'+id+'/';
+    const pt=(r.pubtype||[]).join(' ').toLowerCase();
+    g('tipo').value=/meta-analysis|systematic/.test(pt)?TIPOS_EV[0]:/randomized/.test(pt)?TIPOS_EV[1]:/guideline/.test(pt)?TIPOS_EV[2]:/review/.test(pt)?TIPOS_EV[5]:g('tipo').value;
+    msg.textContent='✔ Datos cargados. Revisalos y elegí la categoría.';
+    try{
+      const xml=await (await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=${id}&retmode=xml`)).text();
+      const d=new DOMParser().parseFromString(xml,'text/xml');
+      const ab=[...d.querySelectorAll('AbstractText')].map(n=>(n.getAttribute('Label')?n.getAttribute('Label')+': ':'')+n.textContent).join('\n');
+      if(ab&&!g('resumen').value)g('resumen').value=ab;
+    }catch(e){}
+  }catch(e){msg.textContent='No pude traer los datos (¿sin conexión o PMID incorrecto?). Podés completarlos a mano.'}
+}
+function guardarEv(id){
+  const v=k=>document.getElementById('v_'+k).value.trim();
+  if(!v('titulo'))return alert('Poné el título del estudio');
+  const d={titulo:v('titulo'),autores:v('autores'),revista:v('revista'),anio:v('anio'),tipo:v('tipo'),cat:v('cat')||'Otros',link:v('link'),pmid:v('pmid'),resumen:v('resumen'),notas:v('notas')};
+  if(d.pmid){const m=d.pmid.match(/\d{5,9}/);d.pmid=m?m[0]:d.pmid}
+  if(!d.link&&d.pmid)d.link='https://pubmed.ncbi.nlm.nih.gov/'+d.pmid+'/';
+  if(id)Object.assign(S.evidencia.find(x=>x.id===id),d);else S.evidencia.push({id:uid(),fav:false,...d});
+  save();dlg.close();route();toast('Guardado ✓');
+}
+function favEv(id){const x=S.evidencia.find(e=>e.id===id);x.fav=!x.fav;save();route()}
+function borrarEv(id){const i=S.evidencia.findIndex(e=>e.id===id),x=S.evidencia[i];S.evidencia.splice(i,1);save();route();toast("Estudio borrado",()=>{S.evidencia.splice(i,0,x);save();route()})}
 /* ====== DICTADO POR VOZ ====== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let _rec=null;
@@ -1033,6 +1204,7 @@ function addMics(root){
 {const _sm=dlg.showModal.bind(dlg);dlg.showModal=()=>{addMics(dlg);_sm()};dlg.addEventListener('close',()=>{if(_rec)_rec.stop()})}
 norm();localStorage.setItem(KEY,JSON.stringify(S));
 if(FIREBASE_CONFIG)document.getElementById('btnOut').hidden=false;
+if(!location.hash)history.replaceState(null,'','#/agenda');
 route();
 initCloud();
 </script>
