@@ -178,6 +178,7 @@ async function initCloud(){
             const a=document.activeElement;
             if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&document.getElementById('app').contains(a)))route();
           }
+          if(!S.poolCargado&&!S.ejercicios.length)cargarPool(true);
           setSync('☁ sincronizado');
         }catch(e){setSync('☁ error de datos')}
       },()=>setSync('☁ sin conexión'));
@@ -595,14 +596,14 @@ const POOL={
   "Tren superior · Tirón":["Jalón al pecho|3|10","Remo en polea baja|3|10","Remo con mancuerna|3|10 por lado","Remo invertido|3|10","Curl de bíceps|3|12","Curl martillo|3|12","Face pull en polea|3|15"],
   "Core y transporte":["Farmer walk|3|30 m","Plancha con carga|3|30s","Rueda abdominal|3|8","Leñador en polea|3|10 por lado","Elevación de piernas colgado|3|10"]}}
 };
-function cargarPool(){
+function cargarPool(silent){
   const ex=new Set(S.ejercicios.map(e=>e.bloque+'|'+e.nombre.toLowerCase()));let n=0;
   for(const [b,P] of Object.entries(POOL))for(const [g,lst] of Object.entries(P.g))lst.forEach(s=>{
     const [nombre,se,re]=s.split('|'),k=b+'|'+nombre.toLowerCase();
     if(ex.has(k))return;ex.add(k);
     S.ejercicios.push({id:uid(),bloque:b,grupo:g,nombre,series:se||P.d[0],reps:re||P.d[1],notas:''});n++});
-  save();route();
-  alert(n?`Se agregaron ${n} ejercicios a tu biblioteca. Podés editarlos o borrar los que no uses.`:'Ya tenías todos los ejercicios sugeridos.');
+  S.poolCargado=true;save();route();
+  if(!silent)alert(n?`Se agregaron ${n} ejercicios a tu biblioteca. Podés editarlos o borrar los que no uses.`:'Ya tenías todos los ejercicios sugeridos.');
 }
 
 
