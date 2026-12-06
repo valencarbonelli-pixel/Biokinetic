@@ -141,36 +141,39 @@ details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::af
   input,select,textarea{font-size:16px}
   .exi{gap:10px}
 }
-@media(prefers-color-scheme:dark){
-  :root{--bg:#0b1220;--card:#131c2e;--ink:#e7edf7;--mut:#94a3b8;--line:#22304a;--dark:#e7edf7}
-  header,#bnav{background:#0f172a}
-  nav a:hover{background:#1b2740}nav a.on,#bnav a.on{color:#93c5fd}nav a.on{background:#172554}
-  button.sec{background:#1e2a44;color:var(--ink)}
-  button.bad{background:#450a0a;color:#fca5a5}
-  input,textarea,select{background:#0f172a;border-color:#2a3a58;color:var(--ink)}
-  input:focus,textarea:focus,select:focus{outline-color:#1d4ed8}
-  .av,.num,.mic{background:#172554}
-  .tabs button,.chipsel button{background:#1b2740;color:#cbd5e1;border-color:var(--line)}
-  .tag,.chips span{background:#1b2740;color:#cbd5e1}
-  .rb{background:#1e2a44;color:var(--ink)}
-  .badge.pag{background:#064e3b;color:#6ee7b7}.badge.pen{background:#431407;color:#fdba74}
-  .warn{background:#431407;color:#fdba74}
-  dialog{background:var(--card);color:var(--ink)}
-  .pbar{background:#22304a}
-  #toast{background:#e7edf7;color:#0f172a}#toast button{color:#047857}
-}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--ink:#e7edf7;--mut:#94a3b8;--line:#22304a;--dark:#e7edf7}
+[data-theme=dark] header,[data-theme=dark] #bnav{background:#0f172a}
+[data-theme=dark] nav a:hover{background:#1b2740}
+[data-theme=dark] nav a.on{background:#172554;color:#93c5fd}
+[data-theme=dark] #bnav a.on{color:#93c5fd}
+[data-theme=dark] button.sec{background:#1e2a44;color:var(--ink)}
+[data-theme=dark] button.bad{background:#450a0a;color:#fca5a5}
+[data-theme=dark] input,[data-theme=dark] textarea,[data-theme=dark] select{background:#0f172a;border-color:#2a3a58;color:var(--ink)}
+[data-theme=dark] input:focus,[data-theme=dark] textarea:focus,[data-theme=dark] select:focus{outline-color:#1d4ed8}
+[data-theme=dark] .av,[data-theme=dark] .num,[data-theme=dark] .mic{background:#172554}
+[data-theme=dark] .tabs button,[data-theme=dark] .chipsel button{background:#1b2740;color:#cbd5e1;border-color:var(--line)}
+[data-theme=dark] .tag,[data-theme=dark] .chips span{background:#1b2740;color:#cbd5e1}
+[data-theme=dark] .rb{background:#1e2a44;color:var(--ink)}
+[data-theme=dark] .badge.pag{background:#064e3b;color:#6ee7b7}
+[data-theme=dark] .badge.pen{background:#431407;color:#fdba74}
+[data-theme=dark] .warn{background:#431407;color:#fdba74}
+[data-theme=dark] dialog{background:var(--card);color:var(--ink)}
+[data-theme=dark] .pbar{background:#22304a}
+[data-theme=dark] #toast{background:#e7edf7;color:#0f172a}
+[data-theme=dark] #toast button{color:#047857}
 @media print{:root{--ink:#000}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand" onclick="location.hash='#/agenda'">BIO<span>KINETIC</span></div>
-  <nav><a href="#/agenda" id="nav_g">Hoy</a><a href="#" id="nav_a">Alumnos</a><a href="#/pacientes" id="nav_k">Pacientes</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/ejercicios" id="nav_e">Ejercicios</a><a href="#/evidencia" id="nav_v">Evidencia</a><a href="#/glosario" id="nav_p">Glosario</a></nav>
+  <nav><a href="#/agenda" id="nav_g">Inicio</a><a href="#" id="nav_a">Alumnos</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/pacientes" id="nav_k">Pacientes</a><a href="#" id="nav_m" onclick="abrirMas();return false">Más</a></nav>
   <span id="sync"></span>
+  <button class="ghost" id="btnTema" onclick="cambiarTema()" title="Cambiar tema"></button>
   <button class="ghost" onclick="abrirMenu()">⋯</button>
 </header>
 <main id="app"></main>
-<nav id="bnav"><a href="#/agenda" id="bn_g"><i>🏠</i>Hoy</a><a href="#" id="bn_a"><i>💪</i>Alumnos</a><a href="#/pacientes" id="bn_k"><i>🩺</i>Pacientes</a><a href="#/rutinas" id="bn_r"><i>📋</i>Rutinas</a><a href="#" id="bn_m" onclick="abrirMas();return false"><i>⋯</i>Más</a></nav>
+<nav id="bnav"><a href="#/agenda" id="bn_g"><i>🏠</i>Inicio</a><a href="#" id="bn_a"><i>💪</i>Alumnos</a><a href="#/rutinas" id="bn_r"><i>📋</i>Rutinas</a><a href="#/pacientes" id="bn_k"><i>🩺</i>Pacientes</a><a href="#" id="bn_m" onclick="abrirMas();return false"><i>⋯</i>Más</a></nav>
 <div id="print"></div>
 
 <dialog id="menu">
@@ -290,8 +293,8 @@ const cobHtml=()=>{let t=0;const m={};S.alumnos.forEach(a=>{const v=a.pagos[mesK
 function route(){
   const h=location.hash;
   const sec=h.startsWith('#/evidencia')?'v':h.startsWith('#/agenda')?'g':h.startsWith('#/ejercicios')?'e':h.startsWith('#/glosario')?'p':(h.startsWith('#/pacientes')||h.startsWith('#/p/'))?'k':(h.startsWith('#/rutinas')||h.startsWith('#/r/'))?'r':'a';
-  ['a','k','g','r','e','v','p'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');
-  ['a','k','g','r'].forEach(k=>document.getElementById('bn_'+k).className=k===sec?'on':'');document.getElementById('bn_m').className='ev'.includes(sec)||sec==='p'?'on':'';
+  ['a','k','g','r'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');const mas='ev'.includes(sec)||sec==='p';document.getElementById('nav_m').className=mas?'on':'';
+  ['a','k','g','r'].forEach(k=>document.getElementById('bn_'+k).className=k===sec?'on':'');document.getElementById('bn_m').className=mas?'on':'';
   if(FIREBASE_CONFIG&&!cloud.user)return renderLogin();
   if(h.startsWith('#/agenda'))return renderAgenda();
   if(h.startsWith('#/evidencia'))return renderEvidencia();
@@ -425,7 +428,7 @@ function renderAgenda(){
       <div class="grow" onclick="location.hash='#/a/${a.id}'" style="cursor:pointer"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b><div class="sub">${a.cuota?fm(a.cuota):'sin monto cargado'}</div></div>
       ${a.tel?`<button class="sec sm" onclick="wspCuota('${a.id}')">💬</button>`:''}<button class="ok sm" onclick="togglePago('${a.id}')">Cobrar</button></div>`).join(''):'<div class="sub">🎉 Todos los alumnos están al día.</div>'}</div>`;
   const deudas=deu.length?`<div class="card"><h3 style="margin-top:0">Pacientes con saldo pendiente <span class="cnt" style="--c:#ef4444">${deu.length}</span></h3>${deu.map(x=>`<div class="exi" onclick="location.hash='#/p/${x.p.id}'" style="cursor:pointer"><div class="grow"><b>${esc(x.p.apellido)}, ${esc(x.p.nombre)}</b></div><span class="badge pen">${fm(x.d)}</span></div>`).join('')}</div>`:'';
-  document.getElementById('app').innerHTML=`${bannerCopia()}<h2 class="t" style="margin-bottom:2px">Hoy</h2><div class="sub" style="margin:0 0 12px;text-transform:capitalize">${DSEM[new Date().getDay()]} ${fdate(ldate()).slice(0,5)}</div>
+  document.getElementById('app').innerHTML=`${bannerCopia()}<h2 class="t" style="margin-bottom:2px">Inicio</h2><div class="sub" style="margin:0 0 12px;text-transform:capitalize">${DSEM[new Date().getDay()]} ${fdate(ldate()).slice(0,5)}</div>
   <div class="qa"><button class="acc" onclick="pickPaciente()">+ Sesión</button><button class="sec" onclick="formAlumno()">+ Alumno</button><button class="sec" onclick="formPaciente('')">+ Paciente</button><button class="sec" onclick="formEvidencia()">+ Estudio</button></div>
   <div class="hero"><div><b>${tr.filter(x=>x.d===0).length}</b><span>turnos hoy</span></div><div><b>${tr.filter(x=>x.d>=0&&x.d<=7).length}</b><span>en los próximos 7 días</span></div><div><b>${pend.length}</b><span>cuotas pendientes</span></div></div>
   <h3 class="t" style="margin:16px 0 8px">🩺 Turnos de pacientes</h3>${turnos}
@@ -1204,6 +1207,20 @@ function addMics(root){
 {const _sm=dlg.showModal.bind(dlg);dlg.showModal=()=>{addMics(dlg);_sm()};dlg.addEventListener('close',()=>{if(_rec)_rec.stop()})}
 norm();localStorage.setItem(KEY,JSON.stringify(S));
 if(FIREBASE_CONFIG)document.getElementById('btnOut').hidden=false;
+/* ====== TEMA CLARO / OSCURO ====== */
+const mq=window.matchMedia('(prefers-color-scheme:dark)');
+function aplicarTema(){
+  const p=localStorage.getItem('bk_tema')||'auto';
+  const dark=p==='oscuro'||(p==='auto'&&mq.matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0f172a':'#2563eb';
+  const b=document.getElementById('btnTema');if(b){b.textContent=p==='auto'?'🌗':dark?'🌙':'☀️';b.title='Tema: '+(p==='auto'?'automático':dark?'oscuro':'claro')}
+}
+function cambiarTema(){
+  const o=['auto','claro','oscuro'],p=localStorage.getItem('bk_tema')||'auto',n=o[(o.indexOf(p)+1)%3];
+  localStorage.setItem('bk_tema',n);aplicarTema();toast('Tema '+(n==='auto'?'automático (según tu equipo)':n))
+}
+mq.addEventListener('change',aplicarTema);aplicarTema();
 if(!location.hash)history.replaceState(null,'','#/agenda');
 route();
 initCloud();
