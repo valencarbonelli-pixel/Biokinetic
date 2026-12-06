@@ -72,6 +72,13 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .dot.movilidad{--c:var(--mov)}.dot.activacion{--c:var(--act)}.dot.potencia{--c:var(--pri)}.dot.auxiliares{--c:#6366f1}
 .tag{background:#f1f5f9;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:6px;color:#475569}
 summary{cursor:pointer;font-weight:700}
+.rb{padding:9px 0;background:#eef2f7;color:var(--ink);border-radius:8px;font-weight:700}
+.rb.on{background:var(--c);color:#fff}
+.eva{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.pbar{height:8px;background:#e8edf3;border-radius:99px;overflow:hidden;margin-top:4px}.pbar i{display:block;height:100%;background:var(--green)}
+.warn{background:#fff7ed;color:#c2410c;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;display:inline-block}
+.bars{display:flex;gap:5px;align-items:flex-end;height:80px}.bars div{flex:1;border-radius:4px 4px 0 0;min-width:8px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:15px;margin-top:6px}.kv span:nth-child(odd){color:var(--mut)}
 .gh{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);margin:16px 0 2px;font-weight:700}
 dialog{border:0;border-radius:20px;max-width:460px;width:94%;padding:18px;max-height:90vh;box-shadow:0 20px 50px rgba(15,23,42,.25)}
 dialog::backdrop{background:rgba(15,23,42,.45)}
@@ -98,7 +105,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 <body>
 <header>
   <div class="brand" onclick="location.hash=''">BIO<span>KINETIC</span></div>
-  <nav><a href="#" id="nav_a">Alumnos</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/ejercicios" id="nav_e">Ejercicios</a><a href="#/glosario" id="nav_p">Glosario</a></nav>
+  <nav><a href="#" id="nav_a">Alumnos</a><a href="#/pacientes" id="nav_k">Pacientes</a><a href="#/rutinas" id="nav_r">Rutinas</a><a href="#/ejercicios" id="nav_e">Ejercicios</a><a href="#/glosario" id="nav_p">Glosario</a></nav>
   <span id="sync"></span>
   <button class="ghost" onclick="abrirMenu()">⋯</button>
 </header>
@@ -123,13 +130,14 @@ const KEY='gym_v1';
 let S=JSON.parse(localStorage.getItem(KEY)||'{"alumnos":[]}');
 const norm=()=>{
   const K=['movilidad','activacion','potencia','auxiliares'];
-  S.alumnos=S.alumnos||[];S.ejercicios=S.ejercicios||[];S.glosario=S.glosario||[];S.papelera=S.papelera||[];
+  S.alumnos=S.alumnos||[];S.pacientes=S.pacientes||[];S.ejercicios=S.ejercicios||[];S.glosario=S.glosario||[];S.papelera=S.papelera||[];
+  S.pacientes.forEach(p=>{p.sesiones=p.sesiones||[];p.os=p.os||{};p.cl=p.cl||{};p.estado=p.estado||'activo'});
   S.ejercicios.forEach(e=>{if(e.bloque==='principal')e.bloque='potencia'});
-  S.alumnos.forEach(a=>{a.pagos=a.pagos||{};a.rutina=a.rutina||{dias:[{nombre:'Día 1'}]};
+  [...S.alumnos,...S.pacientes].forEach(a=>{a.pagos=a.pagos||{};a.rutina=a.rutina||{dias:[{nombre:'Día 1'}]};
     a.rutina.dias.forEach(d=>{if(d.principal){d.potencia=(d.potencia||[]).concat(d.principal);delete d.principal}K.forEach(k=>d[k]=d[k]||[])})});
   const lim=Date.now()-30*864e5;S.papelera=S.papelera.filter(a=>(a._del||0)>lim);
 };
-let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdia:0,q:'',rq:'',eb:'todos',eq:'',gq:''};
+let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdia:0,q:'',rq:'',eb:'todos',eq:'',gq:'',ptab:'resumen',pq:'',pe:'todos'};
 
 /* ====== SINCRONIZACIÓN (Firebase) ====== */
 const FIREBASE_CONFIG = {apiKey:"AIzaSyA3YJOcTKxBrxPW2WcKJB7FKgrLvpvh8KI",authDomain:"gimnasio-65b21.firebaseapp.com",projectId:"gimnasio-65b21",storageBucket:"gimnasio-65b21.firebasestorage.app",messagingSenderId:"716908198881",appId:"1:716908198881:web:d31ea4ee3ef59a9963b0a0"};
@@ -205,18 +213,28 @@ const hoy=()=>new Date().toISOString().slice(0,10);
 const fdate=s=>s.split('-').reverse().join('/');
 const BLOQUES=[['movilidad','Movilidad'],['activacion','Activación'],['potencia','Potencia-Fuerza'],['auxiliares','Auxiliares']];
 const BN=Object.fromEntries(BLOQUES);
-const get=id=>S.alumnos.find(a=>a.id===id);
+const get=id=>S.alumnos.find(a=>a.id===id)||(S.pacientes||[]).find(a=>a.id===id);
+const getP=id=>S.pacientes.find(p=>p.id===id);
 const diaVacio=n=>({nombre:n,movilidad:[],activacion:[],potencia:[],auxiliares:[]});
 const nuevaRutina=()=>({dias:[diaVacio('Día 1')]});
 const pagado=a=>!!a.pagos[mesKey()];
+const MN={efectivo:'Efectivo',transferencia:'Transferencia',otro:'Otro'};
+const fm=n=>'$'+Number(n).toLocaleString('es-AR');
+const pagoTxt=a=>{const v=a.pagos[mesKey()];return v?'✔ Pagó'+(v.m?' · '+MN[v.m]:''):'● Pendiente'};
+const mesTxt=v=>v?'✔ '+(v.m?MN[v.m]:'Pagó')+(v.monto?' · '+fm(v.monto):''):'Pendiente';
+const cobHtml=()=>{let t=0;const m={};S.alumnos.forEach(a=>{const v=a.pagos[mesKey()];if(v&&+v.monto){t+=+v.monto;const k=v.m||'otro';m[k]=(m[k]||0)+ +v.monto}});
+  return t?`<div><b>${fm(t)}</b><span>cobrado · ${Object.entries(m).map(([k,x])=>MN[k]+' '+fm(x)).join(' · ')}</span></div>`:''};
 
 function route(){
   const h=location.hash;
-  const sec=h.startsWith('#/ejercicios')?'e':h.startsWith('#/glosario')?'p':(h.startsWith('#/rutinas')||h.startsWith('#/r/'))?'r':'a';
-  ['a','r','e','p'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');
+  const sec=h.startsWith('#/ejercicios')?'e':h.startsWith('#/glosario')?'p':(h.startsWith('#/pacientes')||h.startsWith('#/p/'))?'k':(h.startsWith('#/rutinas')||h.startsWith('#/r/'))?'r':'a';
+  ['a','k','r','e','p'].forEach(k=>document.getElementById('nav_'+k).className=k===sec?'on':'');
   if(FIREBASE_CONFIG&&!cloud.user)return renderLogin();
   if(h.startsWith('#/ejercicios'))return renderEjercicios();
   if(h.startsWith('#/glosario'))return renderGlosario();
+  if(h.startsWith('#/pacientes'))return renderPacientes();
+  const pm=h.match(/^#\/p\/(\w+)/);
+  if(pm){const pp=getP(pm[1]);return pp?renderPaciente(pp):renderPacientes()}
   if(h.startsWith('#/rutinas'))return renderRutinas();
   const r=h.match(/^#\/r\/(\w+)/);
   if(r){const al=get(r[1]);return al?renderRutinaVista(al):renderRutinas()}
@@ -224,7 +242,7 @@ function route(){
   const a=m&&get(m[1]);
   a?renderDetalle(a):renderLista();
 }
-window.onhashchange=()=>{const m=location.hash.match(/^#\/a\/\w+\/(\w+)/);ui.tab=m?m[1]:'datos';ui.dia=0;ui.rdia=0;route()};
+window.onhashchange=()=>{const m=location.hash.match(/^#\/a\/\w+\/(\w+)/);ui.tab=m?m[1]:'datos';ui.dia=0;ui.rdia=0;ui.ptab='resumen';route()};
 function renderRutinaVista(a){
   const R=a.rutina;if(ui.rdia>=R.dias.length)ui.rdia=0;
   const d=R.dias[ui.rdia];
@@ -278,20 +296,33 @@ function renderLista(){
   ${bannerCopia()}
   <div class="hero"><div><b>${S.alumnos.length}</b><span>alumnos</span></div>
     <div><b>${S.alumnos.length-pend}</b><span>pagaron ${mesName(mesKey())}</span></div>
-    <div><b>${pend}</b><span>pendientes</span></div></div>
+    <div><b>${pend}</b><span>pendientes</span></div>${cobHtml()}</div>
   <div class="card"><div class="row"><input class="grow" id="q" placeholder="Buscar alumno…" value="${esc(ui.q)}">
     <button class="acc" onclick="formAlumno()">+ Nuevo alumno</button></div></div>
   ${lista.length?lista.map(a=>`
     <div class="card alumno" onclick="location.hash='#/a/${a.id}'">
       <div class="av">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
       <div class="n"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b><br><small>${a.edad?esc(a.edad)+' años · ':''}${esc(a.objetivos).slice(0,50)}</small></div>
-      <button class="badge ${pagado(a)?'pag':'pen'}" onclick="event.stopPropagation();togglePago('${a.id}')">${pagado(a)?'✔ Pagó':'● Pendiente'}</button>
+      <button class="badge ${pagado(a)?'pag':'pen'}" onclick="event.stopPropagation();togglePago('${a.id}')">${pagoTxt(a)}</button>
     </div>`).join(''):`<div class="empty">${S.alumnos.length?'Sin resultados':'Todavía no cargaste alumnos.<br>Tocá “+ Nuevo alumno”.'}</div>`}`;
   document.getElementById('q').oninput=e=>{ui.q=e.target.value;const p=e.target.selectionStart;renderLista();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)};
 }
 function togglePago(id,k=mesKey()){
-  const a=get(id);a.pagos[k]=!a.pagos[k];if(!a.pagos[k])delete a.pagos[k];save();route();
+  const a=get(id);
+  if(a.pagos[k]){if(confirm('¿Marcar este mes como pendiente? Se borra el medio de pago registrado.')){delete a.pagos[k];save();route()}return}
+  pedirPago('Pago de '+mesName(k)+' · '+a.nombre,a.cuota||'',r=>{a.pagos[k]={m:r.metodo,monto:r.monto,f:r.f};if(r.monto)a.cuota=r.monto;save();route()});
 }
+const pmBtns=()=>Object.entries(MN).map(([k,l])=>`<button type="button" class="${ui.pm===k?'on':''}" onclick="ui.pm='${k}';document.getElementById('pm_b').innerHTML=pmBtns()">${l}</button>`).join('');
+function pedirPago(titulo,monto0,cb){
+  ui.pm='efectivo';ui.pcb=cb;dlg.onclose=null;
+  dlg.innerHTML=`<h3 style="margin-top:0">${esc(titulo)}</h3><label>Medio de pago</label>
+  <div class="tabs" id="pm_b" style="margin-bottom:0">${pmBtns()}</div>
+  <label>Monto (opcional)</label><input id="pg_m" type="number" inputmode="decimal" value="${esc(monto0||'')}">
+  <label>Fecha de pago</label><input id="pg_f" type="date" value="${hoy()}">
+  <div class="row" style="margin-top:14px"><button class="acc" onclick="okPago()">Confirmar pago</button><button class="sec" onclick="dlg.close()">Cancelar</button></div>`;
+  dlg.showModal();
+}
+function okPago(){const r={metodo:ui.pm,monto:document.getElementById('pg_m').value.trim(),f:document.getElementById('pg_f').value||hoy()};const cb=ui.pcb;dlg.close();cb(r)}
 
 /* ====== ALUMNOS: ALTA / EDICIÓN ====== */
 function formAlumno(id){
@@ -322,7 +353,7 @@ function renderDetalle(a){
   document.getElementById('app').innerHTML=`
   <div class="row" style="margin-bottom:10px"><button class="sec sm" onclick="location.hash=''">← Alumnos</button>
     <h2 style="margin:0;flex:1;font-size:20px">${esc(a.nombre)} ${esc(a.apellido)}</h2>
-    <button class="badge ${pagado(a)?'pag':'pen'}" onclick="togglePago('${a.id}')">${pagado(a)?'✔ Pagó':'● Pendiente'}</button></div>
+    <button class="badge ${pagado(a)?'pag':'pen'}" onclick="togglePago('${a.id}')">${pagoTxt(a)}</button></div>
   <div class="tabs">${tabs.map(([k,l])=>`<button class="${ui.tab===k?'on':''}" onclick="ui.tab='${k}';route()">${l}</button>`).join('')}</div>
   <div id="tabc"></div>`;
   const c=document.getElementById('tabc');
@@ -346,7 +377,7 @@ function borrarAlumno(id){
 /* ====== COPIA DE SEGURIDAD Y PAPELERA ====== */
 function diasDesdeCopia(){const t=+localStorage.getItem('gym_bk')||0;return t?Math.floor((Date.now()-t)/864e5):null}
 function bannerCopia(){
-  if(!S.alumnos.length)return '';
+  if(!S.alumnos.length&&!S.pacientes.length)return '';
   const d=diasDesdeCopia();
   if(d!==null&&d<7)return '';
   if(Date.now()<(+localStorage.getItem('gym_bk_snooze')||0))return '';
@@ -365,13 +396,13 @@ function abrirPapelera(){menu.close();dlg.onclose=null;drawPapelera();dlg.showMo
 function drawPapelera(){
   const l=[...S.papelera].sort((a,b)=>b._del-a._del);
   dlg.innerHTML=`<h3 style="margin-top:0">🗑 Papelera</h3><p class="sub">Los alumnos eliminados se guardan 30 días y después se borran solos.</p>
-  ${l.length?l.map(a=>`<div class="exi"><div class="grow"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b><div class="sub">eliminado hace ${Math.floor((Date.now()-a._del)/864e5)} días</div></div>
+  ${l.length?l.map(a=>`<div class="exi"><div class="grow"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b>${a._t==='p'?'<span class="tag">paciente</span>':''}<div class="sub">eliminado hace ${Math.floor((Date.now()-a._del)/864e5)} días</div></div>
   <button class="acc sm" onclick="restaurar('${a.id}')">Restaurar</button><button class="sec sm" onclick="borrarDef('${a.id}')">🗑</button></div>`).join(''):'<div class="empty">La papelera está vacía.</div>'}
   <div class="row" style="margin-top:12px"><button class="sec" onclick="dlg.close()">Cerrar</button></div>`;
 }
 function restaurar(id){
   const a=S.papelera.find(x=>x.id===id);if(!a)return;
-  delete a._del;S.papelera=S.papelera.filter(x=>x.id!==id);S.alumnos.push(a);norm();save();drawPapelera();
+  const t=a._t;delete a._del;delete a._t;S.papelera=S.papelera.filter(x=>x.id!==id);(t==='p'?S.pacientes:S.alumnos).push(a);norm();save();drawPapelera();
 }
 function borrarDef(id){
   if(confirm('¿Borrar definitivamente? Esto no se puede deshacer.')){S.papelera=S.papelera.filter(x=>x.id!==id);save();drawPapelera()}
@@ -381,7 +412,7 @@ function tabPagos(a){
   for(let i=0;i<12;i++){ms.push(mesKey(d));d.setMonth(d.getMonth()-1)}
   return `<div class="card"><p style="margin-top:0;color:var(--mut)">Tocá un mes para marcarlo como pagado o pendiente.</p>
   <div class="meses">${ms.map(k=>`<div class="mes"><span>${mesName(k)}</span>
-  <button class="badge ${a.pagos[k]?'pag':'pen'}" onclick="togglePago('${a.id}','${k}')">${a.pagos[k]?'✔ Pagó':'Pendiente'}</button></div>`).join('')}</div></div>`;
+  <button class="badge ${a.pagos[k]?'pag':'pen'}" onclick="togglePago('${a.id}','${k}')">${mesTxt(a.pagos[k])}</button></div>`).join('')}</div></div>`;
 }
 
 /* ====== RUTINA ====== */
@@ -575,9 +606,175 @@ function cargarPool(){
 }
 
 
+/* ====== PACIENTES (kinesiología) ====== */
+const ESTADOS={activo:'Activo',pausa:'En pausa',alta:'De alta'};
+const TIPOS={particular:'Particular',os:'Obra social',gratis:'Sin cargo'};
+const calcEdad=n=>{if(!n)return '';const d=new Date(n+'T12:00:00'),t=new Date();let e=t.getFullYear()-d.getFullYear();if(t<new Date(t.getFullYear(),d.getMonth(),d.getDate()))e--;return e};
+const evaCol=n=>n<=3?'#10b981':n<=6?'#f59e0b':'#ef4444';
+const deuda=p=>p.sesiones.filter(s=>!s.pagado&&+s.monto>0).reduce((n,s)=>n+ +s.monto,0);
+const usadas=p=>p.sesiones.filter(s=>s.tipo==='os').length;
+const alertasP=p=>{
+  const r=[],au=+p.os.autorizadas||0,us=usadas(p);
+  if(au&&us>=au)r.push('Sesiones de la orden agotadas');else if(au&&au-us<=2)r.push('Quedan '+(au-us)+' sesiones de la orden');
+  if(p.os.vence){const d=Math.ceil((new Date(p.os.vence+'T12:00:00')-new Date())/864e5);if(d<0)r.push('Orden vencida');else if(d<=7)r.push('La orden vence en '+d+' días')}
+  return r;
+};
+const kv=r=>`<div class="kv">${r.map(([l,v])=>`<span>${l}</span><span>${v?esc(v):'–'}</span>`).join('')}</div>`;
+const fld=(k,l,v,t='text',ph='')=>`<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(v||'')}" placeholder="${esc(ph)}">`;
+
+function renderPacientes(){
+  const q=ui.pq.toLowerCase();
+  const lista=S.pacientes.filter(p=>(ui.pe==='todos'||p.estado===ui.pe)&&(p.nombre+' '+p.apellido+' '+(p.dni||'')+' '+(p.os.nombre||'')).toLowerCase().includes(q))
+    .sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre));
+  const act=S.pacientes.filter(p=>p.estado==='activo');
+  const deu=S.pacientes.reduce((n,p)=>n+deuda(p),0);
+  const avis=act.filter(p=>alertasP(p).length).length;
+  document.getElementById('app').innerHTML=`${bannerCopia()}
+  <h2 class="t">Pacientes</h2>
+  <div class="hero"><div><b>${act.length}</b><span>pacientes activos</span></div><div><b>${deu?fm(deu):'$0'}</b><span>pendiente de cobro</span></div><div><b>${avis}</b><span>con avisos de orden</span></div></div>
+  <div class="card"><div class="row"><input class="grow" id="pq" placeholder="Buscar por nombre, DNI u obra social…" value="${esc(ui.pq)}">
+    <button class="acc" onclick="formPaciente('')">+ Nuevo paciente</button></div>
+    <div class="tabs" style="margin:12px 0 0">${[['todos','Todos'],['activo','Activos'],['pausa','En pausa'],['alta','De alta']].map(([k,l])=>`<button class="${ui.pe===k?'on':''}" onclick="ui.pe='${k}';renderPacientes()">${l}</button>`).join('')}</div></div>
+  ${lista.length?lista.map(p=>{const al=p.estado==='activo'?alertasP(p):[],dd=deuda(p),ed=calcEdad(p.nac);return `
+    <div class="card alumno" onclick="location.hash='#/p/${p.id}'">
+      <div class="av">${esc((p.nombre[0]||'')+(p.apellido[0]||'')).toUpperCase()}</div>
+      <div class="n"><b>${esc(p.apellido)}, ${esc(p.nombre)}</b><br><small>${ed?ed+' años · ':''}${esc(p.os.nombre||'Particular')}${p.cl.zona?' · '+esc(p.cl.zona):''}</small>
+      ${al.length?`<div style="margin-top:4px">${al.map(x=>`<span class="warn">⚠ ${esc(x)}</span>`).join(' ')}</div>`:''}</div>
+      <div style="text-align:right">${p.estado!=='activo'?`<span class="tag">${ESTADOS[p.estado]}</span>`:''}${dd?`<div><span class="badge pen">${fm(dd)}</span></div>`:''}</div></div>`}).join('')
+  :`<div class="empty card">${S.pacientes.length?'Sin resultados':'Todavía no cargaste pacientes.<br>Tocá “+ Nuevo paciente”.'}</div>`}`;
+  document.getElementById('pq').oninput=e=>{ui.pq=e.target.value;const p=e.target.selectionStart;renderPacientes();const n=document.getElementById('pq');n.focus();n.setSelectionRange(p,p)};
+}
+
+function renderPaciente(p){
+  const tabs=[['resumen','Resumen'],['clinica','Clínica'],['evol','Evolución'],['plan','Plan de ejercicios']];
+  document.getElementById('app').innerHTML=`
+  <div class="row" style="margin-bottom:10px"><button class="sec sm" onclick="location.hash='#/pacientes'">← Pacientes</button>
+    <h2 style="margin:0;flex:1;font-size:20px">${esc(p.nombre)} ${esc(p.apellido)}</h2>
+    <span class="badge ${p.estado==='activo'?'pag':'pen'}">${ESTADOS[p.estado]||'Activo'}</span></div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button class="${ui.ptab===k?'on':''}" onclick="ui.ptab='${k}';route()">${l}</button>`).join('')}</div>
+  <div id="tabc"></div>`;
+  document.getElementById('tabc').innerHTML=ui.ptab==='clinica'?pClinica(p):ui.ptab==='evol'?pEvol(p):ui.ptab==='plan'?tabRutina(p):pResumen(p);
+}
+function pResumen(p){
+  const o=p.os,au=+o.autorizadas||0,us=usadas(p),al=alertasP(p),dd=deuda(p),ed=calcEdad(p.nac),num=(p.tel||'').replace(/\D/g,'');
+  return (al.length?`<div class="card" style="background:#fff7ed;border-color:#fed7aa">${al.map(x=>`<span class="warn">⚠ ${esc(x)}</span>`).join(' ')}</div>`:'')+
+  `<div class="card"><b>Datos personales</b>${kv([['DNI',p.dni],['Edad',ed?ed+' años ('+fdate(p.nac)+')':''],['Teléfono',p.tel],['Email',p.email],['Domicilio',p.domicilio],['Ocupación',p.ocupacion],['Emergencia',p.emergencia]])}
+    ${num?`<div class="row" style="margin-top:12px"><button class="ok sm" onclick="window.open('https://wa.me/${num}','_blank')">💬 WhatsApp</button></div>`:''}</div>
+  <div class="card"><b>Cobertura</b>${kv([['Obra social',o.nombre||'Particular'],['Plan',o.plan],['N° de afiliado',o.afiliado],['Médico derivante',o.medico],['Vence la orden',o.vence?fdate(o.vence):'']])}
+    ${au?`<div class="sub" style="margin-top:12px">Sesiones usadas: <b>${us} de ${au}</b></div><div class="pbar"><i style="width:${Math.min(100,us/au*100)}%"></i></div>`:''}</div>
+  <div class="card"><b>Cobros</b><div style="margin-top:8px">${dd?`<span class="warn">Pendiente de cobro: ${fm(dd)}</span>`:'<span class="sub">Sin deuda</span>'}</div></div>
+  <div class="row"><button class="acc" onclick="formPaciente('${p.id}')">Editar datos</button><button class="bad" onclick="borrarPaciente('${p.id}')">Eliminar paciente</button></div>`;
+}
+function pClinica(p){
+  const c=p.cl||{};
+  const blk=(t,v)=>`<div style="margin-bottom:14px"><div class="sub">${t}</div><div style="white-space:pre-wrap">${v?esc(v):'–'}</div></div>`;
+  return `<div class="card">${blk('Motivo de consulta',c.motivo)}${blk('Diagnóstico médico',c.diag)}${blk('Zona afectada',c.zona)}${blk('Inicio de los síntomas / lesión',c.inicio?fdate(c.inicio):'')}
+    ${blk('Antecedentes (personales, quirúrgicos, patologías)',c.antec)}${blk('Medicación',c.medic)}${blk('Alergias',c.alerg)}${blk('Objetivos del tratamiento',c.obj)}${blk('Observaciones',c.obs)}
+    <div class="sub">Consentimiento informado: <b>${c.consent?'✔ firmado'+(c.consentF?' el '+fdate(c.consentF):''):'pendiente'}</b></div>
+    <div class="row" style="margin-top:14px"><button class="acc" onclick="formClinica('${p.id}')">Editar ficha clínica</button></div></div>`;
+}
+function pEvol(p){
+  const ses=[...p.sesiones].sort((a,b)=>b.f.localeCompare(a.f)||(b.ts||0)-(a.ts||0));
+  const ev=p.sesiones.filter(s=>s.eva!==''&&s.eva!=null).sort((a,b)=>a.f.localeCompare(b.f)).slice(-12);
+  return `<div class="card"><div class="row"><b class="grow">${p.sesiones.length} sesiones</b><button class="acc" onclick="formSesion('${p.id}','')">+ Nueva sesión</button></div></div>
+  ${ev.length>1?`<div class="card"><div class="sub" style="margin-bottom:6px">Dolor (EVA 0-10) · últimas ${ev.length} sesiones</div><div class="bars">${ev.map(s=>`<div title="${fdate(s.f)}: ${s.eva}" style="height:${Math.max(4,s.eva*10)}%;background:${evaCol(s.eva)}"></div>`).join('')}</div></div>`:''}
+  ${ses.map(s=>`<div class="card"><div class="row"><div class="grow"><b>${fdate(s.f)}</b> <span class="tag">${TIPOS[s.tipo]||''}</span></div>
+    ${s.eva!==''&&s.eva!=null?`<span class="badge" style="background:${evaCol(s.eva)}22;color:${evaCol(s.eva)}">EVA ${s.eva}</span>`:''}
+    <button class="sec sm" onclick="formSesion('${p.id}','${s.id}')">Editar</button><button class="sec sm" onclick="borrarSesion('${p.id}','${s.id}')">🗑</button></div>
+    ${[['Evolución',s.notas],['Tratamiento realizado',s.trat],['Tarea indicada',s.tarea]].filter(x=>x[1]).map(([l,v])=>`<div style="margin-top:8px"><div class="sub">${l}</div><div style="white-space:pre-wrap">${esc(v)}</div></div>`).join('')}
+    ${s.prox?`<div class="sub" style="margin-top:8px">Próximo turno: ${fdate(s.prox)}</div>`:''}
+    ${+s.monto?`<div class="row" style="margin-top:10px">${s.pagado?`<span class="badge pag">✔ Cobrado · ${MN[s.metodo]||''} · ${fm(s.monto)}</span>`:`<span class="badge pen">Pendiente · ${fm(s.monto)}</span><button class="ok sm" onclick="cobrarSesion('${p.id}','${s.id}')">Cobrar</button>`}</div>`:''}</div>`).join('')||'<div class="empty card">Todavía no hay sesiones.<br>Registrá la primera con “+ Nueva sesión”.</div>'}`;
+}
+function formPaciente(id){
+  const p=id?getP(id):{nombre:'',apellido:'',dni:'',nac:'',tel:'',email:'',domicilio:'',ocupacion:'',emergencia:'',estado:'activo',os:{}};
+  const o=p.os||{};
+  dlg.onclose=null;
+  dlg.innerHTML=`<h3 style="margin-top:0">${id?'Editar':'Nuevo'} paciente</h3>
+  <div class="gh" style="margin-top:0">Datos personales</div>
+  ${fld('nombre','Nombre',p.nombre)}${fld('apellido','Apellido',p.apellido)}
+  <div class="row"><div class="grow">${fld('dni','DNI',p.dni)}</div><div class="grow">${fld('nac','Fecha de nacimiento',p.nac,'date')}</div></div>
+  <div class="row"><div class="grow">${fld('tel','WhatsApp / teléfono',p.tel,'tel','54911…')}</div><div class="grow">${fld('email','Email',p.email,'email')}</div></div>
+  ${fld('domicilio','Domicilio',p.domicilio)}${fld('ocupacion','Ocupación / actividad física',p.ocupacion)}${fld('emergencia','Contacto de emergencia (nombre y teléfono)',p.emergencia)}
+  <label>Estado</label><select id="f_estado">${Object.entries(ESTADOS).map(([k,l])=>`<option value="${k}" ${p.estado===k?'selected':''}>${l}</option>`).join('')}</select>
+  <div class="gh">Cobertura</div>
+  ${fld('osn','Obra social / prepaga (vacío = particular)',o.nombre,'text','Ej: OSDE, PAMI, Swiss Medical…')}
+  <div class="row"><div class="grow">${fld('osp','Plan',o.plan)}</div><div class="grow">${fld('osa','N° de afiliado',o.afiliado)}</div></div>
+  ${fld('osm','Médico derivante',o.medico)}
+  <div class="row"><div class="grow">${fld('osc','Sesiones autorizadas',o.autorizadas,'number')}</div><div class="grow">${fld('osv','Vencimiento de la orden',o.vence,'date')}</div></div>
+  <div class="row" style="margin-top:14px"><button class="acc" onclick="guardarPaciente('${id||''}')">Guardar</button><button class="sec" onclick="dlg.close()">Cancelar</button></div>`;
+  dlg.showModal();
+}
+function guardarPaciente(id){
+  const v=k=>document.getElementById('f_'+k).value.trim();
+  if(!v('nombre')&&!v('apellido'))return alert('Poné al menos nombre o apellido');
+  const d={nombre:v('nombre'),apellido:v('apellido'),dni:v('dni'),nac:v('nac'),tel:v('tel'),email:v('email'),domicilio:v('domicilio'),ocupacion:v('ocupacion'),emergencia:v('emergencia'),estado:v('estado'),
+    os:{nombre:v('osn'),plan:v('osp'),afiliado:v('osa'),medico:v('osm'),autorizadas:v('osc'),vence:v('osv')}};
+  if(id)Object.assign(getP(id),d);
+  else{const n={id:uid(),...d,cl:{},sesiones:[],pagos:{},rutina:nuevaRutina()};S.pacientes.push(n);location.hash='#/p/'+n.id}
+  save();dlg.close();route();
+}
+function borrarPaciente(id){
+  const p=getP(id);
+  if(confirm(`¿Eliminar a ${p.nombre} ${p.apellido}?\nVa a la papelera 30 días (⋯ → Papelera) y desde ahí lo podés restaurar.`)){
+    S.papelera.push({...p,_del:Date.now(),_t:'p'});S.pacientes=S.pacientes.filter(x=>x.id!==id);save();location.hash='#/pacientes'}
+}
+function formClinica(id){
+  const c=getP(id).cl||{};
+  const ta=(k,l,v,h=70)=>`<label>${l}</label><textarea id="c_${k}" style="min-height:${h}px">${esc(v||'')}</textarea>`;
+  dlg.onclose=null;
+  dlg.innerHTML=`<h3 style="margin-top:0">Ficha clínica</h3>
+  ${ta('motivo','Motivo de consulta',c.motivo)}${ta('diag','Diagnóstico médico',c.diag)}
+  <div class="row"><div class="grow"><label>Zona afectada</label><input id="c_zona" value="${esc(c.zona||'')}" placeholder="Ej: rodilla derecha"></div>
+  <div class="grow"><label>Inicio de síntomas / lesión</label><input id="c_inicio" type="date" value="${esc(c.inicio||'')}"></div></div>
+  ${ta('antec','Antecedentes (personales, quirúrgicos, patologías)',c.antec,90)}${ta('medic','Medicación actual',c.medic)}${ta('alerg','Alergias',c.alerg,50)}
+  ${ta('obj','Objetivos del tratamiento',c.obj)}${ta('obs','Observaciones',c.obs)}
+  <label style="display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px"><input type="checkbox" id="c_consent" style="width:auto" ${c.consent?'checked':''}> Consentimiento informado firmado</label>
+  <label>Fecha del consentimiento</label><input id="c_consentF" type="date" value="${esc(c.consentF||'')}">
+  <div class="row" style="margin-top:14px"><button class="acc" onclick="guardarClinica('${id}')">Guardar</button><button class="sec" onclick="dlg.close()">Cancelar</button></div>`;
+  dlg.showModal();
+}
+function guardarClinica(id){
+  const v=k=>document.getElementById('c_'+k).value.trim();
+  getP(id).cl={motivo:v('motivo'),diag:v('diag'),zona:v('zona'),inicio:v('inicio'),antec:v('antec'),medic:v('medic'),alerg:v('alerg'),obj:v('obj'),obs:v('obs'),consent:document.getElementById('c_consent').checked,consentF:v('consentF')};
+  save();dlg.close();route();
+}
+const evaBtns=()=>Array.from({length:11},(_,n)=>`<button type="button" class="rb ${ui.sv.eva===n?'on':''}" style="--c:${evaCol(n)}" onclick="setEva(${n})">${n}</button>`).join('');
+function setEva(n){ui.sv.eva=ui.sv.eva===n?-1:n;document.getElementById('eva_b').innerHTML=evaBtns()}
+function formSesion(pid,sid){
+  const p=getP(pid);
+  const s=sid?p.sesiones.find(x=>x.id===sid):{f:hoy(),eva:'',tipo:p.os.nombre?'os':'particular',notas:'',trat:'',tarea:'',prox:'',monto:'',pagado:false,metodo:'efectivo'};
+  ui.sv={eva:s.eva===''||s.eva==null?-1:+s.eva};
+  const ta=(k,l,v)=>`<label>${l}</label><textarea id="s_${k}">${esc(v||'')}</textarea>`;
+  dlg.onclose=null;
+  dlg.innerHTML=`<h3 style="margin-top:0">${sid?'Editar':'Nueva'} sesión</h3>
+  <div class="row"><div class="grow"><label>Fecha</label><input id="s_f" type="date" value="${s.f}"></div>
+  <div class="grow"><label>Tipo</label><select id="s_tipo">${Object.entries(TIPOS).map(([k,l])=>`<option value="${k}" ${s.tipo===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <label>Dolor (EVA 0 = sin dolor · 10 = máximo)</label><div class="eva" id="eva_b">${evaBtns()}</div>
+  ${ta('notas','Evolución / cómo llegó y cómo se fue',s.notas)}${ta('trat','Tratamiento realizado (técnicas, ejercicios, agentes físicos)',s.trat)}${ta('tarea','Tarea / ejercicios indicados para casa',s.tarea)}
+  <label>Próximo turno</label><input id="s_prox" type="date" value="${esc(s.prox||'')}">
+  <div class="gh">Cobro</div>
+  <div class="row"><div class="grow"><label>Monto (arancel o copago)</label><input id="s_monto" type="number" inputmode="decimal" value="${esc(s.monto||'')}"></div>
+  <div class="grow"><label>Medio de pago</label><select id="s_metodo">${Object.entries(MN).map(([k,l])=>`<option value="${k}" ${s.metodo===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="s_pag" style="width:auto" ${s.pagado?'checked':''}> Ya cobrado</label>
+  <div class="row" style="margin-top:14px"><button class="acc" onclick="guardarSesion('${pid}','${sid||''}')">Guardar</button><button class="sec" onclick="dlg.close()">Cancelar</button></div>`;
+  dlg.showModal();
+}
+function guardarSesion(pid,sid){
+  const p=getP(pid),v=k=>document.getElementById('s_'+k).value.trim();
+  const d={f:v('f')||hoy(),tipo:v('tipo'),eva:ui.sv.eva<0?'':ui.sv.eva,notas:v('notas'),trat:v('trat'),tarea:v('tarea'),prox:v('prox'),monto:v('monto'),metodo:v('metodo'),pagado:document.getElementById('s_pag').checked};
+  if(sid)Object.assign(p.sesiones.find(x=>x.id===sid),d);else p.sesiones.push({id:uid(),ts:Date.now(),...d});
+  save();dlg.close();route();
+}
+function borrarSesion(pid,sid){if(confirm('¿Borrar esta sesión?')){const p=getP(pid);p.sesiones=p.sesiones.filter(x=>x.id!==sid);save();route()}}
+function cobrarSesion(pid,sid){
+  const s=getP(pid).sesiones.find(x=>x.id===sid);
+  pedirPago('Cobro de sesión del '+fdate(s.f),s.monto,r=>{s.pagado=true;s.metodo=r.metodo;if(r.monto)s.monto=r.monto;s.fpago=r.f;save();route()});
+}
+
 /* ====== GLOSARIO ====== */
 const GLOS_BASE=[
  ["RPE (Escala de percepción del esfuerzo)","Mide del 1 al 10 qué tan duro sintió el alumno el entrenamiento. Se pregunta durante la sesión y al final.\n1-3: muy suave a cómodo\n4-6: moderado a duro\n7-8: muy duro (quedan ~3 a 2 repeticiones)\n9: casi máximo (queda 1 repetición)\n10: máximo, no se puede hacer ni una más"],
+ ["EVA (Escala visual analógica del dolor)","El paciente puntúa su dolor de 0 (sin dolor) a 10 (el peor dolor imaginable). Se registra en cada sesión de la ficha del paciente para ver cómo evoluciona."],
  ["RIR (Repeticiones en reserva)","Cuántas repeticiones le quedaban al alumno antes de no poder hacer más. RIR 2 = podía hacer 2 más."],
  ["1RM","Repetición máxima: el mayor peso que se puede levantar una sola vez con buena técnica."],
  ["Tempo","Velocidad de cada fase de la repetición. Ej: 3-1-1 = 3 segundos bajando, 1 de pausa, 1 subiendo."],
@@ -631,7 +828,7 @@ function pdfRutina(id){
   document.getElementById('print').innerHTML=`
   <div class="pb">BIOKINETIC</div>
   <h1>Rutina – ${esc(a.nombre)} ${esc(a.apellido)}</h1>
-  <div class="meta">${a.edad?esc(a.edad)+' años · ':''}Objetivo: ${esc(a.objetivos)||'–'} · ${fdate(hoy())}</div>
+  <div class="meta">${(a.edad||calcEdad(a.nac))?esc(a.edad||calcEdad(a.nac))+' años · ':''}Objetivo: ${esc(a.objetivos||(a.cl&&a.cl.obj))||'–'} · ${fdate(hoy())}</div>
   ${a.rutina.dias.map(d=>`<h2>${esc(d.nombre)}</h2>`+BLOQUES.map(([b,l])=>d[b].length?`<h3>${l}</h3>
   <table><tr><th>Ejercicio</th><th>Series</th><th>Reps</th><th>Kg</th><th>Notas</th></tr>
   ${d[b].map(e=>`<tr><td>${esc(e.nombre)}</td><td>${esc(e.series)}</td><td>${esc(e.reps)}</td><td>${esc(e.kg)}</td><td>${esc(e.notas)}</td></tr>`).join('')}</table>`:'').join('')).join('')}`;
