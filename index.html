@@ -298,27 +298,34 @@ const ldate=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(
 const difDias=f=>Math.round((new Date(f+'T12:00:00')-new Date(ldate()+'T12:00:00'))/864e5);
 const DSEM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const diaTxt=f=>DSEM[new Date(f+'T12:00:00').getDay()]+' '+fdate(f).slice(0,5);
-const proxTurno=p=>{const l=(p.sesiones||[]).filter(s=>s.prox).sort((a,b)=>(b.f||'').localeCompare(a.f||''))[0];return l?l.prox:''};
+const proxTurno=p=>{
+  const c=(p.sesiones||[]).filter(s=>s.prox).map(s=>({f:s.prox,h:s.proxH||''}));
+  if(p.turno)c.push({f:p.turno,h:p.turnoH||''});
+  if(!c.length)return null;
+  const t=ldate(),fut=c.filter(x=>x.f>=t).sort((a,b)=>(a.f+a.h).localeCompare(b.f+b.h));
+  return fut[0]||c.sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h))[0];
+};
+const turnoTxt=x=>x?diaTxt(x.f)+(x.h?' · '+x.h+' hs':''):'';
 const waLink=(tel,txt)=>'https://wa.me/'+String(tel).replace(/\D/g,'')+'?text='+encodeURIComponent(txt);
 function wspTurno(pid){
-  const p=getP(pid),f=proxTurno(p);
-  window.open(waLink(p.tel,`Hola ${p.nombre}! Te recuerdo tu turno en Biokinetic el ${diaTxt(f)}. Cualquier cosa avisame 🙌`),'_blank');
+  const p=getP(pid),t=proxTurno(p);
+  window.open(waLink(p.tel,`Hola ${p.nombre}! Te recuerdo tu turno en Biokinetic el ${diaTxt(t.f)}${t.h?` a las ${t.h} hs`:""}. Cualquier cosa avisame 🙌`),'_blank');
 }
 function wspCuota(aid){
   const a=get(aid);
   window.open(waLink(a.tel,`Hola ${a.nombre}! Te escribo de Biokinetic: figura pendiente la cuota de ${mesName(mesKey())}${a.cuota?' ('+fm(a.cuota)+')':''}. Cuando puedas avisame así lo registro. ¡Gracias!`),'_blank');
 }
 function turnosAgenda(){
-  return S.pacientes.filter(p=>p.estado==='activo').map(p=>({p,f:proxTurno(p)})).filter(x=>x.f).map(x=>({...x,d:difDias(x.f)})).sort((a,b)=>a.d-b.d);
+  return S.pacientes.filter(p=>p.estado==='activo').map(p=>({p,t:proxTurno(p)})).filter(x=>x.t).map(x=>({p:x.p,f:x.t.f,h:x.t.h,d:difDias(x.t.f)})).sort((a,b)=>a.d-b.d||(a.h||"").localeCompare(b.h||""));
 }
 function renderAgenda(){
   const tr=turnosAgenda();
   const grp=[['Sin registrar (turno ya pasó)',x=>x.d<0],['Hoy',x=>x.d===0],['Mañana',x=>x.d===1],['Esta semana',x=>x.d>1&&x.d<=7],['Más adelante',x=>x.d>7]];
   const fila=x=>`<div class="exi" onclick="location.hash='#/p/${x.p.id}'" style="cursor:pointer"><div class="av">${esc((x.p.nombre[0]||'')+(x.p.apellido[0]||'')).toUpperCase()}</div>
-    <div class="grow"><b>${esc(x.p.apellido)}, ${esc(x.p.nombre)}</b><div class="sub">${diaTxt(x.f)}${x.p.cl.motivo?' · '+esc(x.p.cl.motivo).slice(0,40):''}</div></div>
+    <div class="grow"><b>${esc(x.p.apellido)}, ${esc(x.p.nombre)}</b><div class="sub">${turnoTxt(x)}${x.p.cl.motivo?' · '+esc(x.p.cl.motivo).slice(0,40):''}</div></div>
     ${x.p.tel&&x.d>=0?`<button class="ok sm" onclick="event.stopPropagation();wspTurno('${x.p.id}')">💬 Recordar</button>`:''}</div>`;
   const turnos=tr.length?grp.map(([t,fn])=>{const l=tr.filter(fn);return l.length?`<div class="card"><h3 style="margin-top:0">${t} <span class="cnt" style="--c:var(--blue)">${l.length}</span></h3>${l.map(fila).join('')}</div>`:''}).join('')
-    :`<div class="empty card">No hay turnos cargados.<br><small>Se arman solos cuando completás “Próximo turno” en una sesión de un paciente.</small></div>`;
+    :`<div class="empty card">No hay turnos cargados.<br><small>Cargá la fecha y hora en la ficha del paciente (Editar) o en “Próximo turno” de una sesión.</small></div>`;
   const pend=S.alumnos.filter(a=>!pagado(a)).sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre));
   const tot=pend.reduce((n,a)=>n+(+a.cuota||0),0);
   const deu=S.pacientes.map(p=>({p,d:deuda(p)})).filter(x=>x.d>0);
@@ -773,10 +780,11 @@ function renderPacientes(){
   <div class="card"><div class="row"><input class="grow" id="pq" placeholder="Buscar por nombre, DNI u obra social…" value="${esc(ui.pq)}">
     <button class="acc" onclick="formPaciente('')">+ Nuevo paciente</button></div>
     <div class="tabs" style="margin:12px 0 0">${[['todos','Todos'],['activo','Activos'],['pausa','En pausa'],['alta','De alta']].map(([k,l])=>`<button class="${ui.pe===k?'on':''}" onclick="ui.pe='${k}';renderPacientes()">${l}</button>`).join('')}</div></div>
-  ${lista.length?lista.map(p=>{const al=p.estado==='activo'?alertasP(p):[],dd=deuda(p),ed=calcEdad(p.nac);return `
+  ${lista.length?lista.map(p=>{const al=p.estado==='activo'?alertasP(p):[],dd=deuda(p),ed=calcEdad(p.nac),tn=p.estado==='activo'?proxTurno(p):null;return `
     <div class="card alumno" onclick="location.hash='#/p/${p.id}'">
       <div class="av">${esc((p.nombre[0]||'')+(p.apellido[0]||'')).toUpperCase()}</div>
       <div class="n"><b>${esc(p.apellido)}, ${esc(p.nombre)}</b><br><small>${ed?ed+' años · ':''}${esc(p.os.nombre||'Particular')}${p.cl.zona?' · '+esc(p.cl.zona):''}</small>
+      ${tn&&tn.f>=ldate()?`<div class="sub" style="margin-top:3px">📅 ${turnoTxt(tn)}</div>`:''}
       ${al.length?`<div style="margin-top:4px">${al.map(x=>`<span class="warn">⚠ ${esc(x)}</span>`).join(' ')}</div>`:''}</div>
       <div style="text-align:right">${p.estado!=='activo'?`<span class="tag">${ESTADOS[p.estado]}</span>`:''}${dd?`<div><span class="badge pen">${fm(dd)}</span></div>`:''}</div></div>`}).join('')
   :`<div class="empty card">${S.pacientes.length?'Sin resultados':'Todavía no cargaste pacientes.<br>Tocá “+ Nuevo paciente”.'}</div>`}`;
@@ -820,7 +828,7 @@ function pEvol(p){
     ${s.eva!==''&&s.eva!=null?`<span class="badge" style="background:${evaCol(s.eva)}22;color:${evaCol(s.eva)}">EVA ${s.eva}</span>`:''}
     <button class="sec sm" onclick="formSesion('${p.id}','${s.id}')">Editar</button><button class="sec sm" onclick="borrarSesion('${p.id}','${s.id}')">🗑</button></div>
     ${[['Evolución',s.notas],['Tratamiento realizado',s.trat],['Tarea indicada',s.tarea]].filter(x=>x[1]).map(([l,v])=>`<div style="margin-top:8px"><div class="sub">${l}</div><div style="white-space:pre-wrap">${esc(v)}</div></div>`).join('')}
-    ${s.prox?`<div class="sub" style="margin-top:8px">Próximo turno: ${fdate(s.prox)}</div>`:''}
+    ${s.prox?`<div class="sub" style="margin-top:8px">Próximo turno: ${fdate(s.prox)}${s.proxH?" · "+s.proxH+" hs":""}</div>`:''}
     ${+s.monto?`<div class="row" style="margin-top:10px">${s.pagado?`<span class="badge pag">✔ Cobrado · ${MN[s.metodo]||''} · ${fm(s.monto)}</span>`:`<span class="badge pen">Pendiente · ${fm(s.monto)}</span><button class="ok sm" onclick="cobrarSesion('${p.id}','${s.id}')">Cobrar</button>`}</div>`:''}</div>`).join('')||'<div class="empty card">Todavía no hay sesiones.<br>Registrá la primera con “+ Nueva sesión”.</div>'}`;
 }
 function formPaciente(id){
@@ -833,6 +841,7 @@ function formPaciente(id){
   <div class="row"><div class="grow">${fld('dni','DNI',p.dni)}</div><div class="grow">${fld('nac','Fecha de nacimiento',p.nac,'date')}</div></div>
   <div class="row"><div class="grow">${fld('tel','WhatsApp / teléfono',p.tel,'tel','54911…')}</div><div class="grow">${fld('email','Email',p.email,'email')}</div></div>
   ${fld('domicilio','Domicilio',p.domicilio)}${fld('ocupacion','Ocupación / actividad física',p.ocupacion)}${fld('emergencia','Contacto de emergencia (nombre y teléfono)',p.emergencia)}
+  <div class="row"><div class="grow">${fld('turno','Próximo turno (fecha)',p.turno,'date')}</div><div class="grow">${fld('turnoH','Hora',p.turnoH,'time')}</div></div>
   <label>Estado</label><select id="f_estado">${Object.entries(ESTADOS).map(([k,l])=>`<option value="${k}" ${p.estado===k?'selected':''}>${l}</option>`).join('')}</select>
   <div class="gh">Cobertura</div>
   ${fld('osn','Obra social / prepaga (vacío = particular)',o.nombre,'text','Ej: OSDE, PAMI, Swiss Medical…')}
@@ -845,7 +854,7 @@ function formPaciente(id){
 function guardarPaciente(id){
   const v=k=>document.getElementById('f_'+k).value.trim();
   if(!v('nombre')&&!v('apellido'))return alert('Poné al menos nombre o apellido');
-  const d={nombre:v('nombre'),apellido:v('apellido'),dni:v('dni'),nac:v('nac'),tel:v('tel'),email:v('email'),domicilio:v('domicilio'),ocupacion:v('ocupacion'),emergencia:v('emergencia'),estado:v('estado'),
+  const d={nombre:v('nombre'),apellido:v('apellido'),dni:v('dni'),nac:v('nac'),tel:v('tel'),email:v('email'),domicilio:v('domicilio'),ocupacion:v('ocupacion'),emergencia:v('emergencia'),estado:v('estado'),turno:v('turno'),turnoH:v('turnoH'),
     os:{nombre:v('osn'),plan:v('osp'),afiliado:v('osa'),medico:v('osm'),autorizadas:v('osc'),vence:v('osv')}};
   if(id)Object.assign(getP(id),d);
   else{const n={id:uid(),...d,cl:{},sesiones:[],pagos:{},rutina:nuevaRutina()};S.pacientes.push(n);location.hash='#/p/'+n.id}
@@ -889,7 +898,7 @@ function formSesion(pid,sid){
   <div class="grow"><label>Tipo</label><select id="s_tipo">${Object.entries(TIPOS).map(([k,l])=>`<option value="${k}" ${s.tipo===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
   <label>Dolor (EVA 0 = sin dolor · 10 = máximo)</label><div class="eva" id="eva_b">${evaBtns()}</div>
   ${ta('notas','Evolución / cómo llegó y cómo se fue',s.notas)}${ta('trat','Tratamiento realizado (técnicas, ejercicios, agentes físicos)',s.trat)}${ta('tarea','Tarea / ejercicios indicados para casa',s.tarea)}
-  <label>Próximo turno</label><input id="s_prox" type="date" value="${esc(s.prox||'')}">
+  <div class="row"><div class="grow"><label>Próximo turno (fecha)</label><input id="s_prox" type="date" value="${esc(s.prox||"")}"></div><div class="grow"><label>Hora</label><input id="s_proxH" type="time" value="${esc(s.proxH||"")}"></div></div>
   <div class="gh">Cobro</div>
   <div class="row"><div class="grow"><label>Monto (arancel o copago)</label><input id="s_monto" type="number" inputmode="decimal" value="${esc(s.monto||'')}"></div>
   <div class="grow"><label>Medio de pago</label><select id="s_metodo">${Object.entries(MN).map(([k,l])=>`<option value="${k}" ${s.metodo===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
@@ -899,7 +908,7 @@ function formSesion(pid,sid){
 }
 function guardarSesion(pid,sid){
   const p=getP(pid),v=k=>document.getElementById('s_'+k).value.trim();
-  const d={f:v('f')||hoy(),tipo:v('tipo'),eva:ui.sv.eva<0?'':ui.sv.eva,notas:v('notas'),trat:v('trat'),tarea:v('tarea'),prox:v('prox'),monto:v('monto'),metodo:v('metodo'),pagado:document.getElementById('s_pag').checked};
+  const d={f:v('f')||hoy(),tipo:v('tipo'),eva:ui.sv.eva<0?'':ui.sv.eva,notas:v('notas'),trat:v('trat'),tarea:v('tarea'),prox:v('prox'),proxH:document.getElementById('s_proxH').value,monto:v('monto'),metodo:v('metodo'),pagado:document.getElementById('s_pag').checked};
   if(sid)Object.assign(p.sesiones.find(x=>x.id===sid),d);else p.sesiones.push({id:uid(),ts:Date.now(),...d});
   save();dlg.close();route();
 }
