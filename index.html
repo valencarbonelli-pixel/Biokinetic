@@ -31,6 +31,10 @@ button.ghost{background:transparent;color:var(--mut);padding:6px 10px;font-size:
 input,textarea,select{font:inherit;width:100%;padding:10px 12px;border:1px solid #dbe2ea;border-radius:12px;background:#fff;color:var(--ink)}
 input:focus,textarea:focus,select:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
 textarea{min-height:70px;resize:vertical}
+.micw{position:relative}.micw textarea{padding-right:52px}
+.mic{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;padding:0;font-size:18px;background:#eff6ff;color:var(--blue);border:1px solid var(--line);box-shadow:none}
+.mic.rec{background:#ef4444;color:#fff;border-color:#ef4444;animation:pulso 1s infinite}
+@keyframes pulso{50%{opacity:.55}}
 label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>.grow,.grow{flex:1;min-width:120px}
@@ -1006,6 +1010,27 @@ function importJSON(inp){
     catch{alert('Archivo no válido')}};
   r.readAsText(f);inp.value='';
 }
+/* ====== DICTADO POR VOZ ====== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let _rec=null;
+function dictar(btn){
+  if(_rec){_rec.stop();return}
+  const ta=btn.parentElement.querySelector('textarea');
+  const r=new SR();r.lang='es-AR';r.continuous=true;r.interimResults=false;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const t=e.results[i][0].transcript.trim();ta.value+=(ta.value&&!/\s$/.test(ta.value)?' ':'')+t}};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Tenés que permitir el uso del micrófono en el navegador para dictar.')};
+  r.onend=()=>{_rec=null;btn.classList.remove('rec');btn.textContent='🎤'};
+  try{r.start();_rec=r;btn.classList.add('rec');btn.textContent='⏹'}catch(e){}
+}
+function addMics(root){
+  if(!SR)return;
+  root.querySelectorAll('textarea:not([data-mic])').forEach(ta=>{
+    ta.dataset.mic=1;const w=document.createElement('div');w.className='micw';
+    ta.parentNode.insertBefore(w,ta);w.appendChild(ta);
+    const b=document.createElement('button');b.type='button';b.className='mic';b.textContent='🎤';b.title='Dictar por voz';b.onclick=()=>dictar(b);w.appendChild(b);
+  });
+}
+{const _sm=dlg.showModal.bind(dlg);dlg.showModal=()=>{addMics(dlg);_sm()};dlg.addEventListener('close',()=>{if(_rec)_rec.stop()})}
 norm();localStorage.setItem(KEY,JSON.stringify(S));
 if(FIREBASE_CONFIG)document.getElementById('btnOut').hidden=false;
 route();
