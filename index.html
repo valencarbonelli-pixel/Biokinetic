@@ -933,8 +933,9 @@ function formPaciente(id){
   ${fld('nombre','Nombre',p.nombre)}${fld('apellido','Apellido',p.apellido)}
   <div class="row"><div class="grow">${fld('tel','WhatsApp / teléfono',p.tel,'tel','54911…')}</div><div class="grow">${fld('dni','DNI',p.dni)}</div></div>
   </details>
-  <details class="fs" open><summary>Próximo turno</summary>
+  <details class="fs" open><summary>Turno y valor de sesión</summary>
   <div class="row"><div class="grow">${fld('turno','Fecha',p.turno,'date')}</div><div class="grow">${fld('turnoH','Hora',p.turnoH,'time')}</div></div>
+  ${fld('valor','Valor por sesión ($) – se carga solo en cada sesión nueva',p.valor,'number')}
   </details>
   <details class="fs"><summary>Más datos</summary>
   <div class="row"><div class="grow">${fld('nac','Fecha de nacimiento',p.nac,'date')}</div><div class="grow">${fld('email','Email',p.email,'email')}</div></div>
@@ -953,7 +954,7 @@ function formPaciente(id){
 function guardarPaciente(id){
   const v=k=>document.getElementById('f_'+k).value.trim();
   if(!v('nombre')&&!v('apellido'))return alert('Poné al menos nombre o apellido');
-  const d={nombre:v('nombre'),apellido:v('apellido'),dni:v('dni'),nac:v('nac'),tel:v('tel'),email:v('email'),domicilio:v('domicilio'),ocupacion:v('ocupacion'),emergencia:v('emergencia'),estado:v('estado'),turno:v('turno'),turnoH:v('turnoH'),
+  const d={nombre:v('nombre'),apellido:v('apellido'),dni:v('dni'),nac:v('nac'),tel:v('tel'),email:v('email'),domicilio:v('domicilio'),ocupacion:v('ocupacion'),emergencia:v('emergencia'),estado:v('estado'),turno:v('turno'),turnoH:v('turnoH'),valor:v('valor'),
     os:{nombre:v('osn'),plan:v('osp'),afiliado:v('osa'),medico:v('osm'),autorizadas:v('osc'),vence:v('osv')}};
   if(id)Object.assign(getP(id),d);
   else{const n={id:uid(),...d,cl:{},sesiones:[],pagos:{},rutina:nuevaRutina()};S.pacientes.push(n);location.hash='#/p/'+n.id}
@@ -988,7 +989,7 @@ const evaBtns=()=>Array.from({length:11},(_,n)=>`<button type="button" class="rb
 function setEva(n){ui.sv.eva=ui.sv.eva===n?-1:n;document.getElementById('eva_b').innerHTML=evaBtns()}
 function formSesion(pid,sid){
   const p=getP(pid);
-  const s=sid?p.sesiones.find(x=>x.id===sid):{f:hoy(),eva:'',tipo:p.os.nombre?'os':'particular',notas:'',trat:'',tarea:'',prox:'',monto:'',pagado:false,metodo:'efectivo'};
+  const s=sid?p.sesiones.find(x=>x.id===sid):{f:hoy(),eva:'',tipo:p.os.nombre?'os':'particular',notas:'',trat:'',tarea:'',prox:'',monto:p.valor||'',pagado:false,metodo:'efectivo'};
   ui.sv={eva:s.eva===''||s.eva==null?-1:+s.eva};
   const ta=(k,l,v)=>`<label>${l}</label><textarea id="s_${k}">${esc(v||'')}</textarea>`;
   dlg.onclose=null;
@@ -1008,7 +1009,7 @@ function formSesion(pid,sid){
 function guardarSesion(pid,sid){
   const p=getP(pid),v=k=>document.getElementById('s_'+k).value.trim();
   const d={f:v('f')||hoy(),tipo:v('tipo'),eva:ui.sv.eva<0?'':ui.sv.eva,notas:v('notas'),trat:v('trat'),tarea:v('tarea'),prox:v('prox'),proxH:document.getElementById('s_proxH').value,monto:v('monto'),metodo:v('metodo'),pagado:document.getElementById('s_pag').checked};
-  if(sid)Object.assign(p.sesiones.find(x=>x.id===sid),d);else p.sesiones.push({id:uid(),ts:Date.now(),...d});
+  if(sid)Object.assign(p.sesiones.find(x=>x.id===sid),d);else{p.sesiones.push({id:uid(),ts:Date.now(),...d});if(d.monto&&!p.valor)p.valor=d.monto}
   save();dlg.close();route();toast('Guardado ✓');
 }
 function borrarSesion(pid,sid){const p=getP(pid),i=p.sesiones.findIndex(x=>x.id===sid),x=p.sesiones[i];p.sesiones.splice(i,1);save();route();toast("Sesión borrada",()=>{p.sesiones.splice(i,0,x);save();route()})}
