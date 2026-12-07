@@ -161,6 +161,14 @@ details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::af
 [data-theme=dark] .pbar{background:#22304a}
 [data-theme=dark] #toast{background:#e7edf7;color:#0f172a}
 [data-theme=dark] #toast button{color:#047857}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal small{color:var(--mut);font-weight:700}
+.dia{padding:0;min-height:42px;border-radius:12px;background:#eef2f7;color:var(--ink);font-weight:600}
+.dia.on{background:var(--green);color:#fff}
+.dia.hoy{outline:2px solid var(--blue)}
+.asr{display:grid;grid-template-columns:100px 1fr 28px;gap:10px;align-items:center;padding:7px 0;cursor:pointer}
+.asr b{text-align:right}
+[data-theme=dark] .dia{background:#1e2a44}[data-theme=dark] .dia.on{background:var(--green)}
 @media print{:root{--ink:#000}}
 </style>
 </head>
@@ -498,7 +506,7 @@ function guardarAlumno(id){
 
 /* ====== ALUMNOS: DETALLE ====== */
 function renderDetalle(a){
-  const tabs=[['datos','Datos'],['rutina','Rutina'],['pagos','Pagos']];
+  const tabs=[['datos','Datos'],['rutina','Rutina'],['asistencia','Asistencia'],['pagos','Pagos']];
   document.getElementById('app').innerHTML=`
   <div class="row" style="margin-bottom:10px"><button class="sec sm" onclick="location.hash=''">← Alumnos</button>
     <h2 style="margin:0;flex:1;font-size:20px">${esc(a.nombre)} ${esc(a.apellido)}</h2>
@@ -509,6 +517,7 @@ function renderDetalle(a){
   if(ui.tab==='datos')c.innerHTML=tabDatos(a);
   if(ui.tab==='rutina')c.innerHTML=tabRutina(a);
   if(ui.tab==='pagos')c.innerHTML=tabPagos(a);
+  if(ui.tab==='asistencia')c.innerHTML=tabAsistencia(a);
 }
 function tabDatos(a){
   return `<div class="card">
@@ -562,6 +571,43 @@ function tabPagos(a){
   return `<div class="card"><p style="margin-top:0;color:var(--mut)">Tocá un mes para marcarlo como pagado o pendiente.</p>
   <div class="meses">${ms.map(k=>`<div class="mes"><span>${mesName(k)}</span>
   <button class="badge ${a.pagos[k]?'pag':'pen'}" onclick="togglePago('${a.id}','${k}')">${mesTxt(a.pagos[k])}</button></div>`).join('')}</div></div>`;
+}
+
+/* ====== ASISTENCIA ====== */
+ui.am=mesKey();ui.ay=new Date().getFullYear();ui.av="mes";
+const cuentaMes=(a,k)=>Object.keys(a.asist||{}).filter(f=>a.asist[f]&&f.startsWith(k)).length;
+function toggleAsist(aid,f){const a=get(aid);a.asist=a.asist||{};if(a.asist[f])delete a.asist[f];else a.asist[f]=true;save();route()}
+function asNav(d){
+  if(ui.av==='mes'){const[y,m]=ui.am.split('-').map(Number);ui.am=mesKey(new Date(y,m-1+d,1));ui.ay=+ui.am.slice(0,4)}else ui.ay+=d;
+  route();
+}
+function asVista(v){ui.av=v;route()}
+function asIrMes(k){ui.am=k;ui.av='mes';route()}
+function tabAsistencia(a){
+  a.asist=a.asist||{};
+  const sw=`<div class="tabs"><button class="${ui.av==='mes'?'on':''}" onclick="asVista('mes')">Mensual</button><button class="${ui.av==='anio'?'on':''}" onclick="asVista('anio')">Anual</button></div>`;
+  if(ui.av==='mes'){
+    const[y,m]=ui.am.split('-').map(Number),dias=new Date(y,m,0).getDate(),ini=(new Date(y,m-1,1).getDay()+6)%7,t=ldate();
+    let celdas='';for(let i=0;i<ini;i++)celdas+='<span></span>';
+    for(let d=1;d<=dias;d++){const f=ui.am+'-'+String(d).padStart(2,'0'),on=a.asist[f];
+      celdas+=`<button class="dia ${on?'on':''} ${f===t?'hoy':''}" onclick="toggleAsist('${a.id}','${f}')">${on?'✓':d}</button>`}
+    return `${sw}<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="sec sm" onclick="asNav(-1)">‹</button><b>${mesName(ui.am)}</b><button class="sec sm" onclick="asNav(1)">›</button></div>
+    <div class="cal">${['L','M','M','J','V','S','D'].map(x=>`<small>${x}</small>`).join('')}${celdas}</div>
+    <div class="row" style="margin-top:12px"><b class="grow">${cuentaMes(a,ui.am)} ${cuentaMes(a,ui.am)===1?'clase':'clases'} este mes</b>
+    ${ui.am===mesKey()&&!a.asist[t]?`<button class="ok sm" onclick="toggleAsist('${a.id}','${t}')">✓ Vino hoy</button>`:''}</div></div>`;
+  }
+  const cs=Array.from({length:12},(_,i)=>cuentaMes(a,ui.ay+'-'+String(i+1).padStart(2,'0'))),tot=cs.reduce((x,y)=>x+y,0),mx=Math.max(1,...cs);
+  return `${sw}<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="sec sm" onclick="asNav(-1)">‹</button><b>${ui.ay}</b><button class="sec sm" onclick="asNav(1)">›</button></div>
+  ${cs.map((n,i)=>`<div class="asr" onclick="asIrMes('${ui.ay}-${String(i+1).padStart(2,'0')}')"><span>${MESES[i]}</span><div class="pbar" style="margin:0"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`).join('')}
+  <div class="row" style="margin-top:12px"><b class="grow">${tot} clases en ${ui.ay}</b><span class="sub">${(tot/12).toFixed(1).replace('.',',')} por mes</span></div>
+  <div class="row" style="margin-top:10px"><button class="sec sm" onclick="csvAsist('${a.id}')">📊 Descargar planilla</button></div></div>`;
+}
+function csvAsist(id){
+  const a=get(id),y=ui.ay;
+  const rows=[['Alumno','Mes','Clases','Días que vino']];
+  for(let i=0;i<12;i++){const k=y+'-'+String(i+1).padStart(2,'0'),ds=Object.keys(a.asist||{}).filter(f=>a.asist[f]&&f.startsWith(k)).sort().map(f=>+f.slice(8));rows.push([a.nombre+' '+a.apellido,MESES[i]+' '+y,ds.length,ds.join(', ')])}
+  rows.push(['','Total '+y,rows.slice(1).reduce((n,r)=>n+r[2],0),'']);
+  descargar('﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'),`Asistencia ${a.apellido} ${a.nombre} ${y}.csv`,'text/csv;charset=utf-8');
 }
 
 /* ====== RUTINA ====== */
