@@ -57,7 +57,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .tabs button.on{background:var(--blue);color:#fff}
 .bloque{border-left:4px solid var(--c)}
 .bloque h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--c)}
-.b-movilidad{--c:var(--mov)}.b-activacion{--c:var(--act)}.b-potencia{--c:var(--pri)}.b-auxiliares{--c:#6366f1}
+.b-movilidad{--c:var(--mov)}.b-activacion{--c:var(--act)}.b-potencia{--c:var(--pri)}.b-auxiliares{--c:#6366f1}.b-finalizador{--c:#f97316}
 .ex{border-top:1px solid var(--line);padding:10px 0}
 .ex .f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
 .ex .f2{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:6px;align-items:center}
@@ -83,7 +83,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .chipsel button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .exi{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
-.dot.movilidad{--c:var(--mov)}.dot.activacion{--c:var(--act)}.dot.potencia{--c:var(--pri)}.dot.auxiliares{--c:#6366f1}
+.dot.movilidad{--c:var(--mov)}.dot.activacion{--c:var(--act)}.dot.potencia{--c:var(--pri)}.dot.auxiliares{--c:#6366f1}.dot.finalizador{--c:#f97316}
 .tag{background:#f1f5f9;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:6px;color:#475569}
 summary{cursor:pointer;font-weight:700}
 .rb{padding:9px 0;background:#eef2f7;color:var(--ink);border-radius:8px;font-weight:700}
@@ -169,6 +169,26 @@ details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::af
 .asr{display:grid;grid-template-columns:100px 1fr 28px;gap:10px;align-items:center;padding:7px 0;cursor:pointer}
 .asr b{text-align:right}
 [data-theme=dark] .dia{background:#1e2a44}[data-theme=dark] .dia.on{background:var(--green)}
+.nota{white-space:pre-wrap;font-size:14px;border-left:4px solid var(--green);background:#f0fdf9}
+[data-theme=dark] .nota{background:#0f2a24}
+.ex{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}
+.ex.bsx{border-left:4px solid #f59e0b}
+.exh{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.exh input{font-weight:700}
+.mv{display:flex;gap:4px}
+.f3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lbl{font-size:12px;color:var(--mut);margin-bottom:2px}
+.num.bsn{background:#fef3c7;color:#b45309;width:auto;min-width:32px;padding:0 6px;border-radius:99px}
+.rx.bsx{border-left:4px solid #f59e0b;padding-left:10px}
+.rsr{font-weight:800;font-size:18px;color:var(--ink);background:#f1f5f9;border-radius:12px;padding:6px 12px;flex:none;white-space:nowrap}
+.bloque>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;margin:-4px 0 6px;padding:4px 0;font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--c);font-weight:800}
+.bloque>summary::-webkit-details-marker{display:none}
+.bloque>summary::after{content:"▾";margin-left:auto;color:var(--mut)}
+.bloque:not([open])>summary::after{content:"▸"}
+.rx{padding:14px 0}.rn{font-size:18px;line-height:1.25}
+.tabs.stick{position:sticky;top:56px;z-index:4;background:var(--bg);padding:8px 0;margin:0 0 4px}
+@media(max-width:560px){.f3{grid-template-columns:1fr 1fr 1fr}.f3>:last-child{grid-column:1/-1}.rx{flex-wrap:wrap}.rsr{order:3}}
+[data-theme=dark] .rsr{background:#1e2a44}[data-theme=dark] .num.bsn{background:#422006;color:#fcd34d}
 @media print{:root{--ink:#000}}
 </style>
 </head>
@@ -191,6 +211,8 @@ details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::af
   <div class="row"><button onclick="exportJSON()">⬇ Descargar copia</button>
   <button class="sec" onclick="document.getElementById('imp').click()">⬆ Cargar copia</button></div>
   <input type="file" id="imp" accept=".json" hidden onchange="importJSON(this)">
+  <div class="row" style="margin-top:8px"><button class="sec" onclick="document.getElementById('imp2').click()">➕ Agregar alumnos desde archivo</button></div>
+  <input type="file" id="imp2" accept=".json" hidden onchange="importarAlumnos(this)">
   <div class="row" style="margin-top:14px"><button class="sec" onclick="menu.close()">Cerrar</button>
   <button class="sec" id="btnPap" onclick="abrirPapelera()">🗑 Papelera</button>
   <button class="sec" id="btnOut" onclick="logout()" hidden>Cerrar sesión</button></div>
@@ -201,7 +223,7 @@ details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::af
 const KEY='gym_v1';
 let S=JSON.parse(localStorage.getItem(KEY)||'{"alumnos":[]}');
 const norm=()=>{
-  const K=['movilidad','activacion','potencia','auxiliares'];
+  const K=['movilidad','activacion','potencia','auxiliares','finalizador'];
   S.alumnos=S.alumnos||[];S.pacientes=S.pacientes||[];S.ejercicios=S.ejercicios||[];S.glosario=S.glosario||[];S.evidencia=S.evidencia||[];S.papelera=S.papelera||[];
   S.pacientes.forEach(p=>{p.sesiones=p.sesiones||[];p.os=p.os||{};p.cl=p.cl||{};p.estado=p.estado||'activo'});
   S.ejercicios.forEach(e=>{if(e.bloque==='principal')e.bloque='potencia'});
@@ -284,11 +306,13 @@ const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','
 const mesName=k=>{const[y,m]=k.split('-');return MESES[m-1]+' '+y};
 const hoy=()=>new Date().toISOString().slice(0,10);
 const fdate=s=>s.split('-').reverse().join('/');
-const BLOQUES=[['movilidad','Movilidad'],['activacion','Activación'],['potencia','Potencia-Fuerza'],['auxiliares','Auxiliares']];
+const BLOQUES=[['movilidad','Movilidad'],['activacion','Activación'],['potencia','Potencia-Fuerza'],['auxiliares','Auxiliares'],['finalizador','Finalizador / HIIT']];
 const BN=Object.fromEntries(BLOQUES);
 const get=id=>S.alumnos.find(a=>a.id===id)||(S.pacientes||[]).find(a=>a.id===id);
+const nc=o=>[o.apellido,o.nombre].filter(Boolean).join(", ");
+const edadA=a=>a.nac?String(calcEdad(a.nac)):(a.edad||"");
 const getP=id=>S.pacientes.find(p=>p.id===id);
-const diaVacio=n=>({nombre:n,movilidad:[],activacion:[],potencia:[],auxiliares:[]});
+const diaVacio=n=>({nombre:n,movilidad:[],activacion:[],potencia:[],auxiliares:[],finalizador:[]});
 const nuevaRutina=()=>({dias:[diaVacio('Día 1')]});
 const pagado=a=>!!a.pagos[mesKey()];
 const MN={efectivo:'Efectivo',transferencia:'Transferencia',otro:'Otro'};
@@ -319,27 +343,35 @@ function route(){
   a?renderDetalle(a):renderLista();
 }
 window.onhashchange=()=>{const m=location.hash.match(/^#\/a\/\w+\/(\w+)/);ui.tab=m?m[1]:'datos';ui.dia=0;ui.rdia=0;ui.ptab='resumen';route()};
+function lbls(arr){
+  let n=0;const g={};
+  return arr.map(e=>{const k=e.bs;if(!k){n++;return String(n)}if(!g[k]){n++;g[k]={n,c:0}}g[k].c++;return g[k].n+String.fromCharCode(64+g[k].c)});
+}
 function renderRutinaVista(a){
   const R=a.rutina;if(ui.rdia>=R.dias.length)ui.rdia=0;
   const d=R.dias[ui.rdia];
   const total=BLOQUES.reduce((n,[b])=>n+d[b].length,0);
-  const bloque=([b,l])=>d[b].length?`<div class="card bloque b-${b}"><h3>${l} <span class="cnt">${d[b].length}</span></h3>
+  const bloque=([b,l])=>{
+    if(!d[b].length)return '';
+    const L=lbls(d[b]);
+    return `<details class="card bloque b-${b}" open><summary><span class="bt">${l}</span><span class="cnt">${d[b].length}</span></summary>
     ${d[b].map((e,i)=>{
       const h=e.hist||[];const dif=h.length>1?h[h.length-1].kg-h[0].kg:0;
-      const sr=[e.series?e.series+(e.series==1?' serie':' series'):'',e.reps?e.reps+' reps':''].filter(Boolean);
-      return `<div class="rx"><div class="num">${i+1}</div>
+      const sr=e.series&&e.reps?`${esc(e.series)} × ${esc(e.reps)}`:e.series?`${esc(e.series)} ${e.series==1?'serie':'series'}`:e.reps?`${esc(e.reps)} reps`:'';
+      return `<div class="rx ${e.bs?'bsx':''}"><div class="num ${e.bs?'bsn':''}">${L[i]}</div>
         <div class="grow"><div class="rn">${esc(e.nombre)||'Sin nombre'}</div>
-        ${sr.length?`<div class="chips">${sr.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
-        ${e.desc?`<div class="how">${esc(e.desc)}</div>`:""}
+        ${e.desc?`<div class="how">${esc(e.desc)}</div>`:''}
         ${e.notas?`<div class="rnote">${esc(e.notas)}</div>`:''}</div>
-        ${e.kg?`<div class="rkg"><b>${esc(e.kg)}</b><small>kg</small>${dif?`<div class="prog">${dif>0?'▲ +':'▼ '}${+dif.toFixed(2)}</div>`:''}</div>`:''}</div>`}).join('')}</div>`:'';
+        ${sr?`<div class="rsr">${sr}</div>`:''}
+        ${e.kg?`<div class="rkg"><b>${esc(e.kg)}</b><small>kg</small>${dif?`<div class="prog">${dif>0?'▲ +':'▼ '}${+dif.toFixed(2)}</div>`:''}</div>`:''}</div>`}).join('')}</details>`};
   document.getElementById('app').innerHTML=`
   <div class="row" style="margin-bottom:10px"><button class="sec sm" onclick="location.hash='#/rutinas'">← Rutinas</button>
     <div class="grow"></div><button class="sec sm" onclick="location.hash='#/a/${a.id}/rutina'">✏️ Editar en Alumnos</button></div>
   <div class="hero" style="align-items:center"><div class="av" style="background:rgba(255,255,255,.2);color:#fff;width:52px;height:52px">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
     <div class="grow"><b style="font-size:22px;color:#fff">${esc(a.nombre)} ${esc(a.apellido)}</b>
     <span>${a.objetivos?'🎯 '+esc(a.objetivos).slice(0,80):'Rutina de entrenamiento'}</span></div></div>
-  <div class="tabs">${R.dias.map((x,i)=>`<button class="${i===ui.rdia?'on':''}" onclick="ui.rdia=${i};route()">${esc(x.nombre)}</button>`).join('')}</div>
+  <div class="tabs stick">${R.dias.map((x,i)=>`<button class="${i===ui.rdia?'on':''}" onclick="ui.rdia=${i};route()">${esc(x.nombre)}</button>`).join('')}</div>
+  ${R.nota?`<div class="card nota">${esc(R.nota)}</div>`:''}
   ${total?BLOQUES.map(bloque).join(''):`<div class="empty card">Este día todavía no tiene ejercicios.<br><br><button class="acc sm" onclick="location.hash='#/a/${a.id}/rutina'">Armar la rutina</button></div>`}
   <div class="card"><div class="row">
     <button class="acc" onclick="pdfRutina('${a.id}')">📄 PDF</button>
@@ -357,7 +389,7 @@ function renderRutinas(){
   ${lista.length?lista.map(a=>{const n=cuenta(a),d=a.rutina.dias.length;return `
     <div class="card alumno" onclick="location.hash='#/r/${a.id}'">
       <div class="av">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
-      <div class="n"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b><br>
+      <div class="n"><b>${esc(nc(a))}</b><br>
       <small>${n?`${d} ${d>1?'días':'día'} · ${n} ejercicios · ${a.rutina.dias.map(x=>esc(x.nombre)).join(', ')}`:'Sin rutina todavía'}</small></div>
       <span style="color:var(--mut);font-size:22px">›</span></div>`}).join(''):`<div class="empty">${S.alumnos.length?'Sin resultados':'Primero cargá alumnos en la sección Alumnos.'}</div>`}`;
   document.getElementById('rq').oninput=e=>{ui.rq=e.target.value;const p=e.target.selectionStart;renderRutinas();const n=document.getElementById('rq');n.focus();n.setSelectionRange(p,p)};
@@ -393,7 +425,7 @@ function pickPaciente(){
 function drawPP(){
   const q=document.getElementById('pp_q').value.toLowerCase();
   document.getElementById('pp_l').innerHTML=S.pacientes.filter(p=>p.estado==='activo'&&(p.nombre+' '+p.apellido).toLowerCase().includes(q)).sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre))
-    .map(p=>`<button class="big" onclick="dlg.close();formSesion('${p.id}','')"><div class="av">${esc((p.nombre[0]||'')+(p.apellido[0]||'')).toUpperCase()}</div>${esc(p.apellido)}, ${esc(p.nombre)}</button>`).join('')||'<div class="empty">Sin resultados</div>';
+    .map(p=>`<button class="big" onclick="dlg.close();formSesion('${p.id}','')"><div class="av">${esc((p.nombre[0]||'')+(p.apellido[0]||'')).toUpperCase()}</div>${esc(nc(p))}</button>`).join('')||'<div class="empty">Sin resultados</div>';
 }
 /* ====== AGENDA: TURNOS + CUOTAS ====== */
 const ldate=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -420,11 +452,22 @@ function wspCuota(aid){
 function turnosAgenda(){
   return S.pacientes.filter(p=>p.estado==='activo').map(p=>({p,t:proxTurno(p)})).filter(x=>x.t).map(x=>({p:x.p,f:x.t.f,h:x.t.h,d:difDias(x.t.f)})).sort((a,b)=>a.d-b.d||(a.h||"").localeCompare(b.h||""));
 }
+function wspCumple(id){const x=get(id);window.open(waLink(x.tel,`¡Feliz cumpleaños ${x.nombre}! 🎉 Un abrazo de todo el equipo de Biokinetic`),'_blank')}
+function cumples(){
+  const hoyD=new Date(ldate()+'T12:00:00'),out=[];
+  [...S.alumnos.map(x=>({x,t:'a'})),...S.pacientes.filter(p=>p.estado==='activo').map(x=>({x,t:'p'}))].forEach(({x,t})=>{
+    if(!x.nac)return;const[,m,d]=x.nac.split('-').map(Number);
+    let n=new Date(hoyD.getFullYear(),m-1,d,12);if(n<hoyD)n=new Date(hoyD.getFullYear()+1,m-1,d,12);
+    const dd=Math.round((n-hoyD)/864e5);
+    if(dd<=7)out.push({x,t,dd,edad:n.getFullYear()-+x.nac.slice(0,4)});
+  });
+  return out.sort((a,b)=>a.dd-b.dd);
+}
 function renderAgenda(){
   const tr=turnosAgenda();
   const grp=[['Sin registrar (turno ya pasó)',x=>x.d<0],['Hoy',x=>x.d===0],['Mañana',x=>x.d===1],['Esta semana',x=>x.d>1&&x.d<=7],['Más adelante',x=>x.d>7]];
   const fila=x=>`<div class="exi" onclick="location.hash='#/p/${x.p.id}'" style="cursor:pointer"><div class="av">${esc((x.p.nombre[0]||'')+(x.p.apellido[0]||'')).toUpperCase()}</div>
-    <div class="grow"><b>${esc(x.p.apellido)}, ${esc(x.p.nombre)}</b><div class="sub">${turnoTxt(x)}${x.p.cl.motivo?' · '+esc(x.p.cl.motivo).slice(0,40):''}</div></div>
+    <div class="grow"><b>${esc(nc(x.p))}</b><div class="sub">${turnoTxt(x)}${x.p.cl.motivo?' · '+esc(x.p.cl.motivo).slice(0,40):''}</div></div>
     ${x.p.tel&&x.d>=0?`<button class="ok sm" onclick="event.stopPropagation();wspTurno('${x.p.id}')">💬 Recordar</button>`:''}</div>`;
   const turnos=tr.length?grp.map(([t,fn])=>{const l=tr.filter(fn);return l.length?`<div class="card"><h3 style="margin-top:0">${t} <span class="cnt" style="--c:var(--blue)">${l.length}</span></h3>${l.map(fila).join('')}</div>`:''}).join('')
     :`<div class="empty card">No hay turnos cargados.<br><small>Cargá la fecha y hora en la ficha del paciente (Editar) o en “Próximo turno” de una sesión.</small></div>`;
@@ -433,12 +476,13 @@ function renderAgenda(){
   const deu=S.pacientes.map(p=>({p,d:deuda(p)})).filter(x=>x.d>0);
   const cuotas=`<div class="card"><h3 style="margin-top:0">Cuotas pendientes de ${mesName(mesKey())} <span class="cnt" style="--c:var(--green)">${pend.length}</span></h3>
     ${pend.length?`${tot?`<div class="sub" style="margin-bottom:6px">A cobrar: <b>${fm(tot)}</b></div>`:''}`+pend.map(a=>`<div class="exi"><div class="av">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
-      <div class="grow" onclick="location.hash='#/a/${a.id}'" style="cursor:pointer"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b><div class="sub">${a.cuota?fm(a.cuota):'sin monto cargado'}</div></div>
+      <div class="grow" onclick="location.hash='#/a/${a.id}'" style="cursor:pointer"><b>${esc(nc(a))}</b><div class="sub">${a.cuota?fm(a.cuota):'sin monto cargado'}</div></div>
       ${a.tel?`<button class="sec sm" onclick="wspCuota('${a.id}')">💬</button>`:''}<button class="ok sm" onclick="togglePago('${a.id}')">Cobrar</button></div>`).join(''):'<div class="sub">🎉 Todos los alumnos están al día.</div>'}</div>`;
-  const deudas=deu.length?`<div class="card"><h3 style="margin-top:0">Pacientes con saldo pendiente <span class="cnt" style="--c:#ef4444">${deu.length}</span></h3>${deu.map(x=>`<div class="exi" onclick="location.hash='#/p/${x.p.id}'" style="cursor:pointer"><div class="grow"><b>${esc(x.p.apellido)}, ${esc(x.p.nombre)}</b></div><span class="badge pen">${fm(x.d)}</span></div>`).join('')}</div>`:'';
+  const deudas=deu.length?`<div class="card"><h3 style="margin-top:0">Pacientes con saldo pendiente <span class="cnt" style="--c:#ef4444">${deu.length}</span></h3>${deu.map(x=>`<div class="exi" onclick="location.hash='#/p/${x.p.id}'" style="cursor:pointer"><div class="grow"><b>${esc(nc(x.p))}</b></div><span class="badge pen">${fm(x.d)}</span></div>`).join('')}</div>`:'';
   document.getElementById('app').innerHTML=`${bannerCopia()}<h2 class="t" style="margin-bottom:2px">Inicio</h2><div class="sub" style="margin:0 0 12px;text-transform:capitalize">${DSEM[new Date().getDay()]} ${fdate(ldate()).slice(0,5)}</div>
   <div class="qa"><button class="acc" onclick="pickPaciente()">+ Sesión</button><button class="sec" onclick="formAlumno()">+ Alumno</button><button class="sec" onclick="formPaciente('')">+ Paciente</button><button class="sec" onclick="formEvidencia()">+ Estudio</button></div>
   <div class="hero"><div><b>${tr.filter(x=>x.d===0).length}</b><span>turnos hoy</span></div><div><b>${tr.filter(x=>x.d>=0&&x.d<=7).length}</b><span>en los próximos 7 días</span></div><div><b>${pend.length}</b><span>cuotas pendientes</span></div></div>
+  ${(()=>{const c=cumples();return c.length?`<div class="card"><h3 style="margin-top:0">🎂 Cumpleaños <span class="cnt" style="--c:#f59e0b">${c.length}</span></h3>${c.map(o=>`<div class="exi" onclick="location.hash='${o.t==='a'?'#/a/':'#/p/'}${o.x.id}'" style="cursor:pointer"><div class="grow"><b>${esc(nc(o.x))}</b><div class="sub">cumple ${o.edad} · ${o.dd===0?'¡hoy!':o.dd===1?'mañana':'en '+o.dd+' días'}</div></div>${o.x.tel?`<button class="sec sm" onclick="event.stopPropagation();wspCumple('${o.x.id}')">💬</button>`:''}</div>`).join('')}</div>`:''})()}
   <h3 class="t" style="margin:16px 0 8px">🩺 Turnos de pacientes</h3>${turnos}
   <h3 class="t" style="margin:16px 0 8px">💳 Cobros</h3>${cuotas}${deudas}`;
 }
@@ -459,7 +503,7 @@ function renderLista(){
   ${lista.length?lista.map(a=>`
     <div class="card alumno" onclick="location.hash='#/a/${a.id}'">
       <div class="av">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
-      <div class="n"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b><br><small>${a.edad?esc(a.edad)+' años · ':''}${esc(a.objetivos).slice(0,50)}</small></div>
+      <div class="n"><b>${esc(nc(a))}</b><br><small>${edadA(a)?edadA(a)+" años · ":""}${esc(a.objetivos).slice(0,50)}</small></div>
       <button class="badge ${pagado(a)?'pag':'pen'}" onclick="event.stopPropagation();togglePago('${a.id}')">${pagoTxt(a)}</button>
     </div>`).join(''):`<div class="empty">${S.alumnos.length?'Sin resultados':'Todavía no cargaste alumnos.<br>Tocá “+ Nuevo alumno”.'}</div>`}`;
   document.getElementById('q').oninput=e=>{ui.q=e.target.value;const p=e.target.selectionStart;renderLista();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)};
@@ -483,12 +527,12 @@ function okPago(){const r={metodo:ui.pm,monto:document.getElementById('pg_m').va
 
 /* ====== ALUMNOS: ALTA / EDICIÓN ====== */
 function formAlumno(id){
-  const a=id?get(id):{nombre:'',apellido:'',edad:'',tel:'',objetivos:'',historia:''};
+  const a=id?get(id):{nombre:'',apellido:'',edad:'',nac:'',tel:'',objetivos:'',historia:''};
   dlg.onclose=null;
   dlg.innerHTML=`<h3 style="margin-top:0">${id?'Editar':'Nuevo'} alumno</h3>
   <label>Nombre</label><input id="f_nombre" value="${esc(a.nombre)}">
   <label>Apellido</label><input id="f_apellido" value="${esc(a.apellido)}">
-  <div class="row"><div class="grow"><label>Edad</label><input id="f_edad" type="number" value="${esc(a.edad)}"></div>
+  <div class="row"><div class="grow"><label>Fecha de nacimiento</label><input id="f_nac" type="date" value="${esc(a.nac||"")}">${!a.nac&&a.edad?`<div class="sub" style="margin-top:3px">Tenías cargada la edad: ${esc(a.edad)}. Poné la fecha y se actualiza sola.</div>`:(a.nac?`<div class="sub" style="margin-top:3px">${calcEdad(a.nac)} años</div>`:"")}</div>
   <div class="grow"><label>WhatsApp (opcional)</label><input id="f_tel" type="tel" placeholder="54911…" value="${esc(a.tel)}"></div></div>
   <label>Objetivos</label><textarea id="f_objetivos">${esc(a.objetivos)}</textarea>
   <label>Breve historia clínica (lesiones, cirugías, patologías)</label><textarea id="f_historia">${esc(a.historia)}</textarea>
@@ -498,7 +542,7 @@ function formAlumno(id){
 function guardarAlumno(id){
   const v=k=>document.getElementById('f_'+k).value.trim();
   if(!v('nombre')&&!v('apellido'))return alert('Poné al menos nombre o apellido');
-  const datos={nombre:v('nombre'),apellido:v('apellido'),edad:v('edad'),tel:v('tel'),objetivos:v('objetivos'),historia:v('historia')};
+  const datos={nombre:v('nombre'),apellido:v('apellido'),nac:v('nac'),edad:v('nac')?'':(id&&get(id).edad||''),tel:v('tel'),objetivos:v('objetivos'),historia:v('historia')};
   if(id)Object.assign(get(id),datos);
   else{const n={id:uid(),...datos,pagos:{},rutina:nuevaRutina()};S.alumnos.push(n);location.hash='#/a/'+n.id}
   save();dlg.close();route();toast('Guardado ✓');
@@ -521,7 +565,7 @@ function renderDetalle(a){
 }
 function tabDatos(a){
   return `<div class="card">
-    <p><b>Edad:</b> ${esc(a.edad)||'–'} ${a.tel?` · <b>WhatsApp:</b> ${esc(a.tel)}`:''}</p>
+    <p><b>Edad:</b> ${edadA(a)?edadA(a)+" años":"–"}${a.nac?` · 🎂 ${fdate(a.nac)}`:""} ${a.tel?` · <b>WhatsApp:</b> ${esc(a.tel)}`:''}</p>
     <p><b>Objetivos:</b><br>${esc(a.objetivos).replace(/\n/g,'<br>')||'–'}</p>
     <p><b>Historia clínica:</b><br>${esc(a.historia).replace(/\n/g,'<br>')||'–'}</p>
     <div class="row"><button class="acc" onclick="formAlumno('${a.id}')">Editar datos</button>
@@ -544,6 +588,22 @@ function bannerCopia(){
   <div class="row"><button class="acc sm" onclick="exportJSON()">Descargar ahora</button><button class="sec sm" onclick="posponerCopia()">Recordarme mañana</button></div></div>`;
 }
 function posponerCopia(){localStorage.setItem('gym_bk_snooze',Date.now()+864e5);route()}
+function setNota(aid,v){get(aid).rutina.nota=v.trim();save()}
+function importarAlumnos(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);if(!Array.isArray(d.alumnos))throw 0;
+    const key=a=>(a.nombre+' '+(a.apellido||'')).trim().toLowerCase();
+    const ex=new Set(S.alumnos.map(key));let n=0,om=[];
+    d.alumnos.forEach(a=>{if(ex.has(key(a))){om.push(a.nombre);return}a.id=uid();S.alumnos.push(a);n++});
+    let g=0;const et=new Set(S.glosario.map(x=>x.termino.toLowerCase()));
+    (d.glosario||[]).forEach(x=>{if(!et.has(x.termino.toLowerCase())){S.glosario.push({id:uid(),termino:x.termino,definicion:x.definicion});g++}});
+    save();menu.close();route();
+    alert(`Se agregaron ${n} alumnos${g?` y ${g} términos al glosario`:''}.`+(om.length?`\nYa existían y no se tocaron: ${om.join(', ')}.`:''));
+  }catch(e){alert('Ese archivo no sirve para importar alumnos.')}};
+  r.readAsText(f);inp.value='';
+}
 function abrirMenu(){
   const d=diasDesdeCopia();
   document.getElementById('lastbk').textContent=d===null?'Última copia: todavía ninguna':'Última copia: '+(d===0?'hoy':'hace '+d+(d===1?' día':' días'));
@@ -554,7 +614,7 @@ function abrirPapelera(){menu.close();dlg.onclose=null;drawPapelera();dlg.showMo
 function drawPapelera(){
   const l=[...S.papelera].sort((a,b)=>b._del-a._del);
   dlg.innerHTML=`<h3 style="margin-top:0">🗑 Papelera</h3><p class="sub">Los alumnos eliminados se guardan 30 días y después se borran solos.</p>
-  ${l.length?l.map(a=>`<div class="exi"><div class="grow"><b>${esc(a.apellido)}, ${esc(a.nombre)}</b>${a._t==='p'?'<span class="tag">paciente</span>':''}<div class="sub">eliminado hace ${Math.floor((Date.now()-a._del)/864e5)} días</div></div>
+  ${l.length?l.map(a=>`<div class="exi"><div class="grow"><b>${esc(nc(a))}</b>${a._t==='p'?'<span class="tag">paciente</span>':''}<div class="sub">eliminado hace ${Math.floor((Date.now()-a._del)/864e5)} días</div></div>
   <button class="acc sm" onclick="restaurar('${a.id}')">Restaurar</button><button class="sec sm" onclick="borrarDef('${a.id}')">🗑</button></div>`).join(''):'<div class="empty">La papelera está vacía.</div>'}
   <div class="row" style="margin-top:12px"><button class="sec" onclick="dlg.close()">Cerrar</button></div>`;
 }
@@ -615,7 +675,8 @@ function tabRutina(a){
   const R=a.rutina;if(ui.dia>=R.dias.length)ui.dia=0;
   const dia=R.dias[ui.dia];
   const dl=BLOQUES.map(([b])=>`<datalist id="dl_${b}">${[...new Set(S.ejercicios.filter(e=>e.bloque===b).map(e=>e.nombre))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`).join('');
-  return dl+`<div class="card">
+  return dl+`<div class="card"><label style="margin-top:0">Indicaciones generales de la rutina (pausas, progresión, avisos…)</label><textarea onchange="setNota('${a.id}',this.value)" placeholder="Se muestran arriba de la rutina y en el PDF">${esc(R.nota||'')}</textarea></div>
+  <div class="card">
     <div class="tabs" style="margin-bottom:8px">${R.dias.map((d,i)=>`<button class="${i===ui.dia?'on':''}" onclick="ui.dia=${i};route()">${esc(d.nombre)}</button>`).join('')}
     <button class="sec" onclick="addDia('${a.id}')">+ Día</button></div>
     <div class="row"><input class="grow" value="${esc(dia.nombre)}" onchange="renDia('${a.id}',this.value)">
@@ -623,7 +684,7 @@ function tabRutina(a){
     ${R.dias.length>1?`<button class="bad sm" onclick="delDia('${a.id}')">Borrar día</button>`:''}</div>
   </div>
   ${BLOQUES.map(([b,l])=>`<div class="card bloque b-${b}"><h3>${l}</h3>
-    ${dia[b].map(e=>exHTML(a.id,b,e)).join('')||'<div class="lbl" style="color:var(--mut)">Sin ejercicios</div>'}
+    ${(()=>{const L=lbls(dia[b]);return dia[b].map((e,i)=>exHTML(a.id,b,e,L[i])).join("")})()||'<div class="lbl" style="color:var(--mut)">Sin ejercicios</div>'}
     <div class="row" style="margin-top:10px"><button class="acc sm" onclick="pickEx('${a.id}','${b}')">+ Desde mis ejercicios</button>
     <button class="sec sm" onclick="addEx('${a.id}','${b}')">+ En blanco</button></div></div>`).join('')}
   <div class="card"><b>Enviar rutina</b>
@@ -634,24 +695,32 @@ function tabRutina(a){
     </div>
     <p style="font-size:13px;color:var(--mut);margin-bottom:0">PDF: en la ventana que se abre elegí “Guardar como PDF”. La hoja de cálculo abre en Excel y Google Sheets.</p></div>`;
 }
-function exHTML(aid,b,e){
+function exHTML(aid,b,e,lab){
   const h=e.hist||[];
   let prog='';
   if(h.length>1){const dif=h[h.length-1].kg-h[0].kg;prog=`<span class="prog">${dif>=0?'+':''}${+dif.toFixed(2)} kg desde ${fdate(h[0].f)}</span>`}
   const at=f=>`data-a="${aid}" data-b="${b}" data-e="${e.id}" data-f="${f}" onchange="setEx(this)"`;
-  return `<div class="ex">
-    <div class="f">
-      <div><div class="lbl">Ejercicio</div><input ${at('nombre')} list="dl_${b}" value="${esc(e.nombre)}" placeholder="Ej: 90-90 de cadera"></div>
+  return `<div class="ex ${e.bs?'bsx':''}">
+    <div class="exh"><span class="num ${e.bs?'bsn':''}">${lab}</span>
+      <input class="grow" ${at('nombre')} list="dl_${b}" value="${esc(e.nombre)}" placeholder="Nombre del ejercicio">
+      <div class="mv"><button class="sec sm" onclick="moveEx('${aid}','${b}','${e.id}',-1)" title="Subir">▲</button><button class="sec sm" onclick="moveEx('${aid}','${b}','${e.id}',1)" title="Bajar">▼</button></div></div>
+    <div class="f3">
       <div><div class="lbl">Series</div><input ${at('series')} value="${esc(e.series)}" inputmode="numeric"></div>
-      <div><div class="lbl">Reps</div><input ${at('reps')} value="${esc(e.reps)}"></div>
+      <div><div class="lbl">Reps / tiempo</div><input ${at('reps')} value="${esc(e.reps)}"></div>
       <div><div class="lbl">Kg</div><input ${at('kg')} value="${esc(e.kg)}" inputmode="decimal"></div>
+      <div><div class="lbl">Biserie</div><select ${at('bs')}><option value="">–</option>${[1,2,3,4].map(n=>`<option value="${n}" ${e.bs==n?'selected':''}>Bis. ${n}</option>`).join('')}</select></div>
     </div>
-    ${e.desc?`<div class="how">${esc(e.desc)}</div>`:""}
+    ${e.desc?`<div class="how">${esc(e.desc)}</div>`:''}
     <div class="f2"><input ${at('notas')} value="${esc(e.notas)}" placeholder="Notas / tempo / descanso">
       <button class="sec sm" onclick="verHist('${aid}','${b}','${e.id}')">📈 ${h.length}</button>
       <button class="sec sm" onclick="delEx('${aid}','${b}','${e.id}')">🗑</button></div>
     ${prog?`<div style="margin-top:4px">${prog}</div>`:''}
   </div>`;
+}
+function moveEx(aid,b,id,dir){
+  const arr=dayOf(get(aid))[b],i=arr.findIndex(e=>e.id===id),j=i+dir;
+  if(j<0||j>=arr.length)return;
+  [arr[i],arr[j]]=[arr[j],arr[i]];save();route();
 }
 const dayOf=a=>a.rutina.dias[ui.dia];
 const findEx=(a,b,id)=>dayOf(a)[b].find(e=>e.id===id);
@@ -664,6 +733,7 @@ function setEx(inp){
     const lib=S.ejercicios.find(x=>x.nombre.toLowerCase()===e.nombre.toLowerCase());
     if(lib&&!e.series&&!e.reps&&!e.notas){e.series=lib.series;e.reps=lib.reps;e.notas=lib.notas;e.desc=lib.desc||'';save();route();return}
   }
+  if(f==='bs'){save();route();return}
   if(f==='kg'){
     const kg=parseFloat(e.kg.replace(',','.'));
     if(!isNaN(kg)){
@@ -872,7 +942,15 @@ entr|auxiliares|Brazo|Extensión de tríceps en polea|3|12|Con codos pegados al 
 entr|auxiliares|Brazo|Fondos en banco|3|10|Manos apoyadas en un banco detrás, bajá flexionando codos y subí empujando.
 entr|auxiliares|Core|Elevación de piernas colgado|3|10|Colgado de la barra, subí las piernas rectas o flexionadas controlando sin balanceo.
 entr|auxiliares|Core|Rueda abdominal|3|8|De rodillas, rodá hacia adelante con el abdomen firme y volvé sin que la cadera caiga.
-entr|auxiliares|Core|Paseo del granjero|3|20m|Caminá con una carga pesada en cada mano, torso erguido.`;
+entr|auxiliares|Core|Paseo del granjero|3|20m|Caminá con una carga pesada en cada mano, torso erguido.
+entr|finalizador|Metabólico|Burpees|4|30"|Desde parado, bajá al piso en plancha, hacé una flexión, volvé de un salto a cuclillas y terminá con un salto vertical.
+entr|finalizador|Metabólico|Swing con kettlebell|5|20|Con la pesa entre las piernas y la espalda neutra, empujá la cadera adelante para lanzar la pesa a la altura del pecho y volvé.
+entr|finalizador|Metabólico|Battle ropes (ondas alternadas)|6|20"|Con las rodillas semiflexionadas, subí y bajá los brazos alternando para hacer ondas en las sogas.
+entr|finalizador|Metabólico|Sprint en bicicleta|8|20" (10" pausa)|Pedaleá a máxima intensidad durante el tiempo de trabajo y recuperá suave en la pausa.
+entr|finalizador|Metabólico|Remo en ergómetro|5|250 m|Empujá con las piernas, luego inclinate atrás y terminá tirando con los brazos; volvé en el orden inverso.
+entr|finalizador|Metabólico|Mountain climbers|4|30"|En plancha alta, llevá las rodillas al pecho alternando rápido sin subir la cadera.
+entr|finalizador|Metabólico|Empuje de trineo|4|20 m|Con el torso inclinado y brazos estirados, empujá el trineo con pasos potentes y constantes.
+entr|finalizador|Metabólico|Tabata de sentadillas con salto|8|20" (10" pausa)|Sentadilla profunda seguida de un salto vertical, aterrizando suave; 8 rondas de 20 segundos con 10 de pausa.`;
 function cargarPool(silent){
   const have=new Set(S.ejercicios.map(e=>(e.area||'entr')+'|'+e.bloque+'|'+e.nombre.toLowerCase()));
   let n=0;
@@ -922,7 +1000,7 @@ function renderPacientes(){
   ${lista.length?lista.map(p=>{const al=p.estado==='activo'?alertasP(p):[],dd=deuda(p),ed=calcEdad(p.nac),tn=p.estado==='activo'?proxTurno(p):null;return `
     <div class="card alumno" onclick="location.hash='#/p/${p.id}'">
       <div class="av">${esc((p.nombre[0]||'')+(p.apellido[0]||'')).toUpperCase()}</div>
-      <div class="n"><b>${esc(p.apellido)}, ${esc(p.nombre)}</b><br><small>${ed?ed+' años · ':''}${esc(p.os.nombre||'Particular')}${p.cl.zona?' · '+esc(p.cl.zona):''}</small>
+      <div class="n"><b>${esc(nc(p))}</b><br><small>${ed?ed+' años · ':''}${esc(p.os.nombre||'Particular')}${p.cl.zona?' · '+esc(p.cl.zona):''}</small>
       ${tn&&tn.f>=ldate()?`<div class="sub" style="margin-top:3px">📅 ${turnoTxt(tn)}</div>`:''}
       ${al.length?`<div style="margin-top:4px">${al.map(x=>`<span class="warn">⚠ ${esc(x)}</span>`).join(' ')}</div>`:''}</div>
       <div style="text-align:right">${p.estado!=='activo'?`<span class="tag">${ESTADOS[p.estado]}</span>`:''}${dd?`<div><span class="badge pen">${fm(dd)}</span></div>`:''}</div></div>`}).join('')
@@ -1121,7 +1199,8 @@ function pdfRutina(id){
   document.getElementById('print').innerHTML=`
   <div class="pb">BIOKINETIC</div>
   <h1>Rutina – ${esc(a.nombre)} ${esc(a.apellido)}</h1>
-  <div class="meta">${(a.edad||calcEdad(a.nac))?esc(a.edad||calcEdad(a.nac))+' años · ':''}Objetivo: ${esc(a.objetivos||(a.cl&&a.cl.obj))||'–'} · ${fdate(hoy())}</div>
+  <div class="meta">${edadA(a)?edadA(a)+" años · ":""}Objetivo: ${esc(a.objetivos||(a.cl&&a.cl.obj))||'–'} · ${fdate(hoy())}</div>
+  ${a.rutina.nota?`<p style="white-space:pre-wrap">${esc(a.rutina.nota)}</p>`:''}
   ${a.rutina.dias.map(d=>`<h2>${esc(d.nombre)}</h2>`+BLOQUES.map(([b,l])=>d[b].length?`<h3>${l}</h3>
   <table><tr><th>Ejercicio</th><th>Series</th><th>Reps</th><th>Kg</th><th>Notas</th></tr>
   ${d[b].map(e=>`<tr><td>${esc(e.nombre)}${e.desc?`<br><small style="color:#555">${esc(e.desc)}</small>`:""}</td><td>${esc(e.series)}</td><td>${esc(e.reps)}</td><td>${esc(e.kg)}</td><td>${esc(e.notas)}</td></tr>`).join('')}</table>`:'').join('')).join('')}`;
