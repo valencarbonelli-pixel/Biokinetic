@@ -215,6 +215,7 @@ details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::af
   <input type="file" id="imp2" accept=".json" hidden onchange="importarAlumnos(this)">
   <div class="row" style="margin-top:14px"><button class="sec" onclick="menu.close()">Cerrar</button>
   <button class="sec" id="btnPap" onclick="abrirPapelera()">🗑 Papelera</button>
+  <button class="sec" onclick="abrirRecuperar()">🛟 Recuperar datos</button>
   <button class="sec" id="btnOut" onclick="logout()" hidden>Cerrar sesión</button></div>
 </dialog>
 <dialog id="dlg"></dialog>
@@ -241,9 +242,18 @@ const save=()=>{
   localStorage.setItem(KEY,JSON.stringify(S));
   if(cloud.ref){setSync('☁ guardando…');clearTimeout(cloud.t);cloud.t=setTimeout(push,600)}
 };
+const cnt=s=>['alumnos','pacientes','ejercicios','glosario','evidencia','papelera'].reduce((n,k)=>n+((s&&s[k])||[]).length,0);
 function push(){
+  // Seguridad: nunca pisar datos de la nube con un estado vacío
+  if(cnt(S)===0&&!cloud.serverEmpty){setSync('☁ protegido: no se guardó un estado vacío');return}
   cloud.ref.set({json:JSON.stringify(S),updated:Date.now()})
-    .then(()=>setSync('☁ sincronizado')).catch(()=>setSync('☁ sin conexión (se guarda acá)'));
+    .then(()=>{setSync('☁ sincronizado');cloud.serverEmpty=false;backupDia()}).catch(()=>setSync('☁ sin conexión (se guarda acá)'));
+}
+function backupDia(){
+  try{
+    const d=ldate();if(localStorage.getItem('gym_bkdia')===d||cnt(S)===0)return;
+    cloud.ref.parent.doc('bk_'+new Date().getDay()).set({json:JSON.stringify(S),updated:Date.now(),f:d}).then(()=>localStorage.setItem('gym_bkdia',d)).catch(()=>{});
+  }catch(e){}
 }
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function initCloud(){
@@ -262,11 +272,11 @@ async function initCloud(){
       setSync('☁ conectando…');
       cloud.ref.onSnapshot(snap=>{
         if(snap.metadata.hasPendingWrites)return;
-        if(!snap.exists){push();return}
+        if(!snap.exists){if(snap.metadata.fromCache)return;cloud.serverEmpty=true;if(cnt(S)>0)push();return}
         try{
           const remote=JSON.parse(snap.data().json);
           if(JSON.stringify(remote)!==JSON.stringify(S)){
-            localStorage.setItem(KEY+'_backup',JSON.stringify(S));
+            if(cnt(S)>0)localStorage.setItem(KEY+'_backup',JSON.stringify(S));
             const before=JSON.stringify(remote);S=remote;norm();localStorage.setItem(KEY,JSON.stringify(S));
             if(JSON.stringify(S)!==before)push();
             const a=document.activeElement;
@@ -603,6 +613,28 @@ function importarAlumnos(inp){
     alert(`Se agregaron ${n} alumnos${g?` y ${g} términos al glosario`:''}.`+(om.length?`\nYa existían y no se tocaron: ${om.join(', ')}.`:''));
   }catch(e){alert('Ese archivo no sirve para importar alumnos.')}};
   r.readAsText(f);inp.value='';
+}
+/* ====== RECUPERAR DATOS ====== */
+async function abrirRecuperar(){
+  menu.close();dlg.onclose=null;
+  const f=[];
+  const add=(label,txt,fecha)=>{try{const d=typeof txt==='string'?JSON.parse(txt):txt;if(d&&Array.isArray(d.alumnos))f.push({label,d,fecha})}catch(e){}};
+  add('Copia automática de este dispositivo',localStorage.getItem(KEY+'_backup'));
+  add('Datos guardados en este dispositivo',localStorage.getItem(KEY));
+  try{const q=await cloud.ref.parent.get();q.forEach(doc=>{if(doc.id.startsWith('bk_')){const x=doc.data();add('Copia diaria en la nube'+(x.f?' ('+fdate(x.f)+')':''),x.json,x.f)}})}catch(e){}
+  ui.rec=f;
+  dlg.innerHTML=`<h3 style="margin-top:0">🛟 Recuperar datos</h3>
+  <p class="sub">Si algo se borró, acá aparecen las copias que quedaron. Elegí la que tenga tus datos y tocá Restaurar.</p>
+  ${f.length?f.map((x,i)=>`<div class="exi"><div class="grow"><b>${esc(x.label)}</b><div class="sub">${x.d.alumnos.length} alumnos · ${(x.d.pacientes||[]).length} pacientes · ${(x.d.ejercicios||[]).length} ejercicios</div></div>
+    <button class="sec sm" onclick="descargarRec(${i})" title="Descargar archivo">⬇</button><button class="acc sm" onclick="restaurarRec(${i})">Restaurar</button></div>`).join(''):'<div class="empty">No se encontraron copias en este dispositivo.</div>'}
+  <div class="row" style="margin-top:12px"><button class="sec" onclick="dlg.close()">Cerrar</button></div>`;
+  dlg.showModal();
+}
+function descargarRec(i){descargar(JSON.stringify(ui.rec[i].d),`copia-recuperada-${hoy()}.json`,'application/json')}
+function restaurarRec(i){
+  const x=ui.rec[i];
+  if(!confirm(`Se van a restaurar ${x.d.alumnos.length} alumnos y ${(x.d.pacientes||[]).length} pacientes, reemplazando lo que hay ahora. ¿Continuar?`))return;
+  S=JSON.parse(JSON.stringify(x.d));norm();save();dlg.close();route();toast('Datos restaurados ✓');
 }
 function abrirMenu(){
   const d=diasDesdeCopia();
