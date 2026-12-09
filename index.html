@@ -236,23 +236,74 @@ let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdi
 
 /* ====== SINCRONIZACIÓN (Firebase) ====== */
 const FIREBASE_CONFIG = {apiKey:"AIzaSyA3YJOcTKxBrxPW2WcKJB7FKgrLvpvh8KI",authDomain:"gimnasio-65b21.firebaseapp.com",projectId:"gimnasio-65b21",storageBucket:"gimnasio-65b21.firebasestorage.app",messagingSenderId:"716908198881",appId:"1:716908198881:web:d31ea4ee3ef59a9963b0a0"};
-const cloud={user:null,ready:false,ref:null,t:null};
+const cloud={user:null,ready:false,ref:null,db:null,t:null,baseU:0,baseS:null};
+try{const b=JSON.parse(localStorage.getItem('gym_v1_base')||'null');if(b){cloud.baseU=b.u;cloud.baseS=b.s}}catch(e){}
 const setSync=t=>{const e=document.getElementById('sync');if(e)e.textContent=t};
+const COLS=['alumnos','pacientes','ejercicios','glosario','evidencia','papelera'];
+const cnt=s=>COLS.reduce((n,k)=>n+((s&&s[k])||[]).length,0);
 const save=()=>{
   localStorage.setItem(KEY,JSON.stringify(S));
   if(cloud.ref){setSync('☁ guardando…');clearTimeout(cloud.t);cloud.t=setTimeout(push,600)}
 };
-const cnt=s=>['alumnos','pacientes','ejercicios','glosario','evidencia','papelera'].reduce((n,k)=>n+((s&&s[k])||[]).length,0);
-function push(){
-  // Seguridad: nunca pisar datos de la nube con un estado vacío
-  if(cnt(S)===0&&!cloud.serverEmpty){setSync('☁ protegido: no se guardó un estado vacío');return}
-  cloud.ref.set({json:JSON.stringify(S),updated:Date.now()})
-    .then(()=>{setSync('☁ sincronizado');cloud.serverEmpty=false;backupDia()}).catch(()=>setSync('☁ sin conexión (se guarda acá)'));
+/* Fusión de 3 vías: B = lo último que vio este dispositivo, L = lo local, R = lo que hay en la nube.
+   Cada registro (alumno, paciente, etc.) se resuelve por separado: nadie pisa lo que no tocó. */
+function merge3(B,L,R){
+  const out=JSON.parse(JSON.stringify(R||{}));
+  COLS.forEach(k=>{
+    const b=new Map(((B&&B[k])||[]).map(x=>[x.id,JSON.stringify(x)])),l=new Map(((L&&L[k])||[]).map(x=>[x.id,x])),r=new Map(((R&&R[k])||[]).map(x=>[x.id,x]));
+    const res=[];
+    [...r.keys(),...[...l.keys()].filter(id=>!r.has(id))].forEach(id=>{
+      const inB=b.has(id),inL=l.has(id),inR=r.has(id);
+      const lch=inL&&(!inB||JSON.stringify(l.get(id))!==b.get(id));
+      const rch=inR&&(!inB||JSON.stringify(r.get(id))!==b.get(id));
+      if(inL&&inR)res.push(lch?l.get(id):r.get(id));
+      else if(inR){if(!inB||rch)res.push(r.get(id))}      // borrado acá: se borra solo si en la nube nadie lo tocó
+      else if(inL){if(!inB||lch)res.push(l.get(id))}      // borrado en la nube: se conserva si acá lo editaron
+    });
+    out[k]=res;
+  });
+  Object.keys(L||{}).forEach(k=>{if(!COLS.includes(k)&&!(k in out))out[k]=L[k]});
+  return out;
 }
+function setBase(u,obj){cloud.baseU=u;cloud.baseS=JSON.stringify(obj);localStorage.setItem('gym_v1_base',JSON.stringify({u,s:cloud.baseS}))}
+async function push(){
+  if(!cloud.ref||cloud.pushing)return;
+  // Seguridad 1: nunca guardar un estado vacío sobre datos existentes
+  if(cnt(S)===0&&!cloud.serverEmpty){setSync('☁ protegido: no se guardó un estado vacío');return}
+  cloud.pushing=true;
+  try{
+    const res=await cloud.db.runTransaction(async tx=>{
+      const snap=await tx.get(cloud.ref);
+      let out=S,remN=0;
+      if(snap.exists){
+        const rem=snap.data();remN=cnt(JSON.parse(rem.json));
+        if(rem.updated!==cloud.baseU){          // otro dispositivo guardó antes: fusionar, no pisar
+          const B=cloud.baseS?JSON.parse(cloud.baseS):{};
+          out=merge3(B,S,JSON.parse(rem.json));
+        }
+      }
+      // Seguridad 2: no aceptar un guardado que borraría la mitad de los datos
+      if(remN>=4&&cnt(out)<remN*0.5)throw new Error('masivo');
+      const u=Date.now();
+      tx.set(cloud.ref,{json:JSON.stringify(out),updated:u});
+      return {out,u};
+    });
+    const cambio=JSON.stringify(res.out)!==JSON.stringify(S);
+    S=res.out;norm();localStorage.setItem(KEY,JSON.stringify(S));setBase(res.u,S);cloud.serverEmpty=false;
+    setSync('☁ sincronizado');backupDia();
+    if(cambio){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&document.getElementById('app').contains(a)))route()}
+  }catch(e){
+    if(String(e.message||e).includes('masivo'))setSync('☁ PROTEGIDO: ese guardado borraba demasiados datos. No se subió.');
+    else{setSync('☁ sin conexión: se guarda en este dispositivo');clearTimeout(cloud.retry);cloud.retry=setTimeout(push,20000)}
+  }finally{cloud.pushing=false}
+}
+window.addEventListener('online',()=>{if(cloud.ref)push()});
 function backupDia(){
   try{
     const d=ldate();if(localStorage.getItem('gym_bkdia')===d||cnt(S)===0)return;
-    cloud.ref.parent.doc('bk_'+new Date().getDay()).set({json:JSON.stringify(S),updated:Date.now(),f:d}).then(()=>localStorage.setItem('gym_bkdia',d)).catch(()=>{});
+    const js=JSON.stringify(S),p=cloud.ref.parent;
+    Promise.all([p.doc('bk_'+new Date().getDay()).set({json:js,updated:Date.now(),f:d}),p.doc('bm_'+d.slice(0,7)).set({json:js,updated:Date.now(),f:d})])
+      .then(()=>localStorage.setItem('gym_bkdia',d)).catch(()=>{});
   }catch(e){}
 }
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
@@ -263,7 +314,7 @@ async function initCloud(){
     await loadScript(b+'firebase-app-compat.js');
     await Promise.all([loadScript(b+'firebase-auth-compat.js'),loadScript(b+'firebase-firestore-compat.js')]);
     firebase.initializeApp(FIREBASE_CONFIG);
-    const db=firebase.firestore();
+    const db=firebase.firestore();cloud.db=db;
     try{db.enablePersistence({synchronizeTabs:true})}catch(e){}
     firebase.auth().onAuthStateChanged(u=>{
       cloud.ready=true;cloud.user=u;
@@ -274,16 +325,22 @@ async function initCloud(){
         if(snap.metadata.hasPendingWrites)return;
         if(!snap.exists){if(snap.metadata.fromCache)return;cloud.serverEmpty=true;if(cnt(S)>0)push();return}
         try{
-          const remote=JSON.parse(snap.data().json);
-          if(JSON.stringify(remote)!==JSON.stringify(S)){
+          const data=snap.data(),remote=JSON.parse(data.json);
+          const dirty=cloud.baseS!==JSON.stringify(S)&&(cnt(S)>0||cloud.baseS!==null);
+          if(data.updated===cloud.baseU){          // la nube no tiene nada nuevo
+            if(dirty)push();else setSync('☁ sincronizado');
+          }else{
             if(cnt(S)>0)localStorage.setItem(KEY+'_backup',JSON.stringify(S));
-            const before=JSON.stringify(remote);S=remote;norm();localStorage.setItem(KEY,JSON.stringify(S));
-            if(JSON.stringify(S)!==before)push();
+            const B=cloud.baseS?JSON.parse(cloud.baseS):{};
+            S=dirty?merge3(B,S,remote):remote;norm();
+            localStorage.setItem(KEY,JSON.stringify(S));
+            const rn=JSON.parse(JSON.stringify(remote));
+            setBase(data.updated,dirty?rn:S);
+            if(dirty)push();else setSync('☁ sincronizado');
             const a=document.activeElement;
             if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&document.getElementById('app').contains(a)))route();
           }
           if(!S.poolV2)cargarPool(true);
-          setSync('☁ sincronizado');
         }catch(e){setSync('☁ error de datos')}
       },()=>setSync('☁ sin conexión'));
       route();
@@ -407,11 +464,11 @@ function renderRutinas(){
 
 /* ====== UX: AVISOS, MENÚ MÁS, ACCESOS RÁPIDOS ====== */
 let _tt;
-function toast(msg,undo){
+function toast(msg,undo,label,ms){
   let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}
-  t.innerHTML=esc(msg)+(undo?' <button onclick="window._undo()">Deshacer</button>':'');
+  t.innerHTML=esc(msg)+(undo?` <button onclick="window._undo()">${label||"Deshacer"}</button>`:"");
   window._undo=()=>{if(undo)undo();t.classList.remove('on')};
-  t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),undo?6000:2200);
+  t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove("on"),ms||(undo?6000:2200));
 }
 function abrirMas(){
   dlg.onclose=null;
@@ -1379,6 +1436,17 @@ function cambiarTema(){
   localStorage.setItem('bk_tema',n);aplicarTema();toast('Tema '+(n==='auto'?'automático (según tu equipo)':n))
 }
 mq.addEventListener('change',aplicarTema);aplicarTema();
+/* ====== AVISO DE VERSIÓN NUEVA ====== */
+const BUILD='2026-12-09a';
+async function buscarVersion(){
+  try{
+    const t=await (await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text();
+    const m=t.match(/const BUILD='([^']+)'/);
+    if(m&&m[1]!==BUILD)toast('Hay una versión nueva de la app',()=>location.reload(),'Actualizar',60000);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)buscarVersion()});
+setTimeout(buscarVersion,4000);setInterval(buscarVersion,600000);
 if(!location.hash)history.replaceState(null,'','#/agenda');
 route();
 initCloud();
