@@ -115,6 +115,26 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   #print th,#print td{border:1px solid #999;padding:4px 6px;text-align:left}
   #print th{background:#eee}
   #print .meta{color:#444;margin-bottom:6px}
+#print .pw{font-family:Inter,system-ui,sans-serif;color:#0b1226;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print .ptop{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#print .plogo svg{width:34px;height:34px;display:block}
+#print .pbrand{font-family:Sora,sans-serif;font-weight:600;letter-spacing:.2em;font-size:17px}
+#print .pslog{margin-left:auto;font-family:Georgia,serif;font-style:italic;color:#64748b;font-size:12px}
+#print .ptit{background:#2563eb;color:#fff;text-align:center;font-size:24px;font-weight:700;padding:9px;border-radius:6px 6px 0 0}
+#print .pobj{background:#0b1226;color:#fff;padding:8px 14px;font-size:13px;border-radius:0 0 6px 6px}
+#print .pnota{background:#dbeafe;color:#1e3a8a;text-align:center;font-weight:700;padding:8px 14px;margin-top:8px;font-size:12px;white-space:pre-wrap;border-radius:6px}
+#print .pgrid{display:grid;gap:10px;margin-top:10px;align-items:start}
+#print .pd{border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}
+#print .ph{background:#2563eb;color:#fff;text-align:center;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px;font-size:13px}
+#print .pb2{break-inside:avoid;border-top:1px solid #cbd5e1}
+#print .pbh{background:color-mix(in srgb,var(--c) 16%,#fff);color:#0b1226;border-left:5px solid var(--c);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px}
+#print .pe{display:flex;gap:7px;padding:4px 8px;border-top:1px solid #eef2f7;break-inside:avoid;font-size:11.5px}
+#print .pl{color:var(--c);min-width:16px}
+#print .pn{font-weight:600}#print .pr{font-weight:700;color:#2563eb}#print .pk{color:#059669;font-weight:700}
+#print .ps{font-size:10px;color:#475569}#print .ps.i{font-style:italic;color:#64748b}
+#print .pglo{margin-top:10px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;break-inside:avoid}
+#print .pglc{columns:3;padding:6px 10px;font-size:10.5px}#print .pglc div{break-inside:avoid;padding:1px 0}
+#print .pfoot{text-align:center;color:#94a3b8;font-size:10px;margin-top:8px}
 }
 #bnav{display:none}
 details.fs{border-top:1px solid var(--line);padding:4px 0}
@@ -201,6 +221,8 @@ details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::af
 .dbar{position:sticky;top:-18px;z-index:3;display:flex;justify-content:space-between;gap:8px;margin:-18px -18px 10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);border-radius:20px 20px 0 0}
 .dbar button{width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:1}
 .dbar .dv{margin-left:auto}
+.dia.fal{background:var(--bad);color:#fff}
+.asis+.asis{margin-top:-4px}
 @media print{:root{--ink:#000}}
 </style>
 </head>
@@ -544,12 +566,26 @@ function cumples(){
   });
   return out.sort((a,b)=>a.dd-b.dd);
 }
+function ultimaAsist(a){const k=Object.keys(a.asist||{}).filter(f=>a.asist[f]).sort();return k.length?k[k.length-1]:''}
+function sinVenir(dias){
+  const hoyD=new Date(ldate()+'T12:00:00');
+  return S.alumnos.map(a=>({a,u:ultimaAsist(a)})).filter(x=>x.u).map(x=>({...x,d:Math.round((hoyD-new Date(x.u+'T12:00:00'))/864e5)})).filter(x=>x.d>=dias).sort((p,q)=>q.d-p.d);
+}
+function wspAusente(id){const x=get(id);window.open(waLink(x.tel,`Hola ${x.nombre}! ¿Cómo estás? Hace unos días que no te vemos por Biokinetic. ¿Todo bien? Avisame cuándo venís y te espero 💪`),'_blank')}
 function asisHoy(){
   if(!S.alumnos.length)return '';
-  const t=ldate(),vino=a=>!!(a.asist&&a.asist[t]),n=S.alumnos.filter(vino).length;
-  return `<details class="card asis" open><summary><b>✅ Asistencia de hoy</b> <span class="cnt" style="--c:var(--green)">${n}/${S.alumnos.length}</span></summary>
-  ${[...S.alumnos].sort((a,b)=>nc(a).localeCompare(nc(b))).map(a=>`<div class="exi"><div class="av">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
-    <div class="grow"><b>${esc(nc(a))}</b></div><button class="${vino(a)?'ok':'sec'} sm" onclick="toggleAsist('${a.id}','${t}')">${vino(a)?'✓ Vino':'Marcar'}</button></div>`).join('')}</details>`;
+  const t=ldate(),k=mesKey(),vino=a=>!!(a.asist&&a.asist[t]),falto=a=>!!(a.falta&&a.falta[t]);
+  const nv=S.alumnos.filter(vino).length,nf=S.alumnos.filter(falto).length,lst=[...S.alumnos].sort((a,b)=>nc(a).localeCompare(nc(b)));
+  const aus=sinVenir(14);
+  return `<details class="card asis" open><summary><b>✅ Asistencia de hoy</b> <span class="cnt" style="--c:var(--green)">${nv} vinieron</span>${nf?` <span class="cnt" style="--c:var(--bad)">${nf} faltaron</span>`:''}</summary>
+  ${lst.map(a=>`<div class="exi"><div class="av">${esc((a.nombre[0]||'')+(a.apellido[0]||'')).toUpperCase()}</div>
+    <div class="grow"><b>${esc(nc(a))}</b></div>
+    <button class="${vino(a)?'ok':'sec'} sm" onclick="marcarAsist('${a.id}','${t}','v')">${vino(a)?'✓ Vino':'Vino'}</button>
+    <button class="${falto(a)?'bad':'sec'} sm" onclick="marcarAsist('${a.id}','${t}','f')">${falto(a)?'✗ Faltó':'Faltó'}</button></div>`).join('')}</details>
+  <details class="card asis"><summary><b>📊 Resumen de ${mesName(k)}</b></summary>
+  ${lst.map(a=>({a,v:cuentaMes(a,k),f:cuentaFaltas(a,k)})).sort((p,q)=>q.v-p.v).map(x=>`<div class="exi"><div class="grow"><b>${esc(nc(x.a))}</b></div><span class="cnt" style="--c:var(--green)">${x.v} vino</span><span class="cnt" style="--c:${x.f?'var(--bad)':'var(--mut)'}">${x.f} faltó</span></div>`).join('')}</details>
+  ${aus.length?`<details class="card asis"><summary><b>⏰ Sin venir hace +14 días</b> <span class="cnt" style="--c:var(--bad)">${aus.length}</span></summary>
+  ${aus.map(x=>`<div class="exi"><div class="grow"><b>${esc(nc(x.a))}</b><div class="sub">hace ${x.d} días · ${fdate(x.u)}</div></div>${x.a.tel?`<button class="sec sm" onclick="wspAusente('${x.a.id}')">💬</button>`:''}</div>`).join('')}</details>`:''}`;
 }
 function fabInfo(h){
   if(h===''||h==='#')return 'alumno';
@@ -776,7 +812,12 @@ function tabPagos(a){
 /* ====== ASISTENCIA ====== */
 ui.am=mesKey();ui.ay=new Date().getFullYear();ui.av="mes";
 const cuentaMes=(a,k)=>Object.keys(a.asist||{}).filter(f=>a.asist[f]&&f.startsWith(k)).length;
-function toggleAsist(aid,f){const a=get(aid);a.asist=a.asist||{};if(a.asist[f])delete a.asist[f];else a.asist[f]=true;save();route()}
+const cuentaFaltas=(a,k)=>Object.keys(a.falta||{}).filter(f=>a.falta[f]&&f.startsWith(k)).length;
+function marcarAsist(aid,f,est){const a=get(aid);a.asist=a.asist||{};a.falta=a.falta||{};
+  const cur=a.asist[f]?'v':a.falta[f]?'f':'';if(cur===est)est='';
+  delete a.asist[f];delete a.falta[f];if(est==='v')a.asist[f]=true;if(est==='f')a.falta[f]=true;save();route()}
+function toggleAsist(aid,f){const a=get(aid);const cur=a.asist&&a.asist[f]?'v':a.falta&&a.falta[f]?'f':'';
+  const sig={'':'v','v':'f','f':'x'}[cur];marcarAsist(aid,f,sig==='x'?cur:sig)}
 function asNav(d){
   if(ui.av==='mes'){const[y,m]=ui.am.split('-').map(Number);ui.am=mesKey(new Date(y,m-1+d,1));ui.ay=+ui.am.slice(0,4)}else ui.ay+=d;
   route();
@@ -789,11 +830,11 @@ function tabAsistencia(a){
   if(ui.av==='mes'){
     const[y,m]=ui.am.split('-').map(Number),dias=new Date(y,m,0).getDate(),ini=(new Date(y,m-1,1).getDay()+6)%7,t=ldate();
     let celdas='';for(let i=0;i<ini;i++)celdas+='<span></span>';
-    for(let d=1;d<=dias;d++){const f=ui.am+'-'+String(d).padStart(2,'0'),on=a.asist[f];
-      celdas+=`<button class="dia ${on?'on':''} ${f===t?'hoy':''}" onclick="toggleAsist('${a.id}','${f}')">${on?'✓':d}</button>`}
+    for(let d=1;d<=dias;d++){const f=ui.am+'-'+String(d).padStart(2,'0'),on=a.asist[f],fl=a.falta&&a.falta[f];
+      celdas+=`<button class="dia ${on?'on':''} ${fl?'fal':''} ${f===t?'hoy':''}" onclick="toggleAsist('${a.id}','${f}')">${on?'✓':fl?'✗':d}</button>`}
     return `${sw}<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="sec sm" onclick="asNav(-1)">‹</button><b>${mesName(ui.am)}</b><button class="sec sm" onclick="asNav(1)">›</button></div>
     <div class="cal">${['L','M','M','J','V','S','D'].map(x=>`<small>${x}</small>`).join('')}${celdas}</div>
-    <div class="row" style="margin-top:12px"><b class="grow">${cuentaMes(a,ui.am)} ${cuentaMes(a,ui.am)===1?'clase':'clases'} este mes</b>
+    <div class="row" style="margin-top:12px"><b class="grow">${cuentaMes(a,ui.am)} ${cuentaMes(a,ui.am)===1?'clase':'clases'} · ${cuentaFaltas(a,ui.am)} ${cuentaFaltas(a,ui.am)===1?'falta':'faltas'} <span class="sub">(tocá un día: vino → faltó → vacío)</span></b>
     ${ui.am===mesKey()&&!a.asist[t]?`<button class="ok sm" onclick="toggleAsist('${a.id}','${t}')">✓ Vino hoy</button>`:''}</div></div>`;
   }
   const cs=Array.from({length:12},(_,i)=>cuentaMes(a,ui.ay+'-'+String(i+1).padStart(2,'0'))),tot=cs.reduce((x,y)=>x+y,0),mx=Math.max(1,...cs);
@@ -1334,17 +1375,26 @@ function cargarGlosBase(){
 }
 
 /* ====== EXPORTAR ====== */
+const BCOL={movilidad:'#10b981',activacion:'#06b6d4',potencia:'#2563eb',auxiliares:'#6366f1',finalizador:'#f97316'};
+const LOGO_SVG='<svg viewBox="-72 -72 144 144"><circle r="66" fill="none" stroke="#2563eb" stroke-width="9"/><rect x="-15" y="-48" width="26" height="12" rx="5" fill="#2563eb"/><rect x="-19" y="-31" width="30" height="12" rx="5" fill="#2563eb"/><rect x="-21" y="-14" width="32" height="12" rx="5" fill="#1f7fd0"/><rect x="-20" y="3" width="32" height="12" rx="5" fill="#1f9bb0"/><rect x="-16" y="20" width="30" height="12" rx="5" fill="#10b981"/><rect x="-11" y="37" width="26" height="12" rx="5" fill="#10b981"/></svg>';
 function pdfRutina(id){
-  const a=get(id);
-  document.getElementById('print').innerHTML=`
-  <div class="pb"><svg viewBox="-72 -72 144 144" style="width:26px;height:26px;vertical-align:middle;margin-right:8px"><circle r="66" fill="none" stroke="#2563eb" stroke-width="9"/><rect x="-15" y="-48" width="26" height="12" rx="5" fill="#2563eb"/><rect x="-19" y="-31" width="30" height="12" rx="5" fill="#2563eb"/><rect x="-21" y="-14" width="32" height="12" rx="5" fill="#1f7fd0"/><rect x="-20" y="3" width="32" height="12" rx="5" fill="#1f9bb0"/><rect x="-16" y="20" width="30" height="12" rx="5" fill="#10b981"/><rect x="-11" y="37" width="26" height="12" rx="5" fill="#10b981"/></svg>BIOKINETIC</div>
-  <h1>Rutina – ${esc(a.nombre)} ${esc(a.apellido)}</h1>
-  <div class="meta">${edadA(a)?edadA(a)+" años · ":""}Objetivo: ${esc(a.objetivos||(a.cl&&a.cl.obj))||'–'} · ${fdate(hoy())}</div>
-  ${a.rutina.nota?`<p style="white-space:pre-wrap">${esc(a.rutina.nota)}</p>`:''}
-  ${a.rutina.dias.map(d=>`<h2>${esc(d.nombre)}</h2>`+BLOQUES.map(([b,l])=>d[b].length?`<h3>${l}</h3>
-  <table><tr><th>Ejercicio</th><th>Series</th><th>Reps</th><th>Kg</th><th>Notas</th></tr>
-  ${d[b].map(e=>`<tr><td>${esc(e.nombre)}${e.desc?`<br><small style="color:#555">${esc(e.desc)}</small>`:""}</td><td>${esc(e.series)}</td><td>${esc(e.reps)}</td><td>${esc(e.kg)}</td><td>${esc(e.notas)}</td></tr>`).join('')}</table>`:'').join('')).join('')}`;
-  setTimeout(()=>window.print(),100);
+  const a=get(id),R=a.rutina,n=R.dias.length,cols=Math.min(n,3);
+  const obj=a.objetivos||(a.cl&&a.cl.obj)||'';
+  const txt=R.dias.map(d=>BLOQUES.map(([b])=>d[b].map(e=>[e.nombre,e.notas,e.series,e.reps].join(' ')).join(' ')).join(' ')).join(' ')+' '+(R.nota||'');
+  const glo=(S.glosario||[]).filter(g=>g.termino&&new RegExp('(^|[^\\p{L}])'+g.termino.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','iu').test(txt));
+  const ej=(e,l)=>`<div class="pe"><b class="pl">${l}</b><div class="pt"><span class="pn">${esc(e.nombre)}</span>${(e.series||e.reps)?` <span class="pr">${esc(e.series?e.series+' × ':'')}${esc(e.reps)}</span>`:''}${e.kg?` <span class="pk">${esc(e.kg)} kg</span>`:''}${e.notas?`<div class="ps">${esc(e.notas)}</div>`:''}${e.desc?`<div class="ps i">${esc(e.desc)}</div>`:''}</div></div>`;
+  const dia=d=>`<div class="pd"><div class="ph">${esc(d.nombre)}</div>${BLOQUES.map(([b,l])=>d[b].length?`<div class="pb2" style="--c:${BCOL[b]}"><div class="pbh">${l}</div>${(()=>{const L=lbls(d[b]);return d[b].map((e,i)=>ej(e,L[i])).join('')})()}</div>`:'').join('')}</div>`;
+  document.getElementById('print').innerHTML=`<style>@page{size:A4 landscape;margin:9mm}</style>
+  <div class="pw">
+   <div class="ptop"><span class="plogo">${LOGO_SVG}</span><span class="pbrand">BIOKINETIC</span><span class="pslog">Mejor en movimiento</span></div>
+   <div class="ptit">${esc(a.nombre)} ${esc(a.apellido).toUpperCase()}</div>
+   ${obj?`<div class="pobj"><b>Objetivo para esta etapa:</b> ${esc(obj)}</div>`:''}
+   ${R.nota?`<div class="pnota">${esc(R.nota)}</div>`:''}
+   <div class="pgrid" style="grid-template-columns:repeat(${cols},1fr)">${R.dias.map(dia).join('')}</div>
+   ${glo.length?`<div class="pglo"><div class="ph">Glosario</div><div class="pglc">${glo.map(g=>`<div><b>${esc(g.termino)}</b> = <i>${esc(g.definicion)}</i></div>`).join('')}</div></div>`:''}
+   <div class="pfoot">Biokinetic · Mejor en movimiento · ${fdate(hoy())}</div>
+  </div>`;
+  setTimeout(()=>window.print(),150);
 }
 function csvRutina(id){
   const a=get(id);
@@ -1500,7 +1550,7 @@ function cambiarTema(){
 }
 mq.addEventListener('change',aplicarTema);aplicarTema();
 /* ====== AVISO DE VERSIÓN NUEVA ====== */
-const BUILD='2026-12-09d';
+const BUILD='2026-12-09e';
 async function buscarVersion(){
   try{
     const t=await (await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text();
