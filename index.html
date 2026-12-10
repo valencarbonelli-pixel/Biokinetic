@@ -223,6 +223,9 @@ details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::af
 .dbar .dv{margin-left:auto}
 .dia.fal{background:var(--bad);color:#fff}
 .asis+.asis{margin-top:-4px}
+.vacio .row{flex-wrap:wrap;gap:8px}
+.vacio .bt{line-height:1.3}
+@media(max-width:560px){.vacio .bt{flex:1 0 100%}.vacio .grow{display:none}.vacio .row button{flex:1;white-space:nowrap}.bloque .row button.sm{flex:1}}
 @media print{:root{--ink:#000}}
 </style>
 </head>
@@ -1549,7 +1552,7 @@ function cambiarTema(){
 }
 mq.addEventListener('change',aplicarTema);aplicarTema();
 /* ====== AVISO DE VERSIÓN NUEVA ====== */
-const BUILD='2026-12-10a';
+const BUILD='2026-12-10b';
 async function buscarVersion(){
   try{
     const t=await (await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text();
