@@ -59,7 +59,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .tabs button.on{background:var(--blue);color:#fff}
 .bloque{border-left:4px solid var(--c)}
 .bloque h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--c)}
-.b-movilidad{--c:var(--mov)}.b-activacion{--c:var(--act)}.b-potencia{--c:var(--pri)}.b-auxiliares{--c:#6366f1}.b-finalizador{--c:#f97316}
+.b-movilidad{--c:var(--mov)}.b-activacion{--c:var(--act)}.b-potencia{--c:#8b5cf6}.b-fuerza{--c:var(--pri)}.b-finalizador{--c:#f97316}
 .ex{border-top:1px solid var(--line);padding:10px 0}
 .ex .f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
 .ex .f2{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:6px;align-items:center}
@@ -85,7 +85,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .chipsel button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .exi{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
-.dot.movilidad{--c:var(--mov)}.dot.activacion{--c:var(--act)}.dot.potencia{--c:var(--pri)}.dot.auxiliares{--c:#6366f1}.dot.finalizador{--c:#f97316}
+.dot.movilidad{--c:var(--mov)}.dot.activacion{--c:var(--act)}.dot.potencia{--c:#8b5cf6}.dot.fuerza{--c:var(--pri)}.dot.finalizador{--c:#f97316}
 .tag{background:#f1f5f9;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:6px;color:#475569}
 summary{cursor:pointer;font-weight:700}
 .rb{padding:9px 0;background:#eef2f7;color:var(--ink);border-radius:8px;font-weight:700}
@@ -259,12 +259,12 @@ details.fs>summary::after{content:"▾";float:right}details.fs[open]>summary::af
 const KEY='gym_v1';
 let S=JSON.parse(localStorage.getItem(KEY)||'{"alumnos":[]}');
 const norm=()=>{
-  const K=['movilidad','activacion','potencia','auxiliares','finalizador'];
+  const K=['movilidad','activacion','potencia','fuerza','finalizador'];
   S.alumnos=S.alumnos||[];S.pacientes=S.pacientes||[];S.ejercicios=S.ejercicios||[];S.glosario=S.glosario||[];S.evidencia=S.evidencia||[];S.papelera=S.papelera||[];
   S.pacientes.forEach(p=>{p.sesiones=p.sesiones||[];p.os=p.os||{};p.cl=p.cl||{};p.estado=p.estado||'activo'});
-  S.ejercicios.forEach(e=>{if(e.bloque==='principal')e.bloque='potencia'});
+  S.ejercicios.forEach(e=>{if(e.bloque==='principal'||(!S.bloquesV3&&e.bloque==='potencia')||e.bloque==='auxiliares')e.bloque='fuerza'});S.bloquesV3=true;
   [...S.alumnos,...S.pacientes].forEach(a=>{a.pagos=a.pagos||{};a.rutina=a.rutina||{dias:[{nombre:'Día 1'}]};
-    a.rutina.dias.forEach(d=>{if(d.principal){d.potencia=(d.potencia||[]).concat(d.principal);delete d.principal}K.forEach(k=>d[k]=d[k]||[])})});
+    a.rutina.dias.forEach(d=>{K.forEach(k=>d[k]=d[k]||[]);if(d.principal){d.fuerza=d.fuerza.concat(d.principal);delete d.principal}if(!a.rutina.v3){d.fuerza=d.fuerza.concat(d.potencia);d.potencia=[]}if(d.auxiliares){d.fuerza=d.fuerza.concat(d.auxiliares);delete d.auxiliares}});a.rutina.v3=true});
   const lim=Date.now()-30*864e5;S.papelera=S.papelera.filter(a=>(a._del||0)>lim);
 };
 let ui={tab:(location.hash.match(/^#\/a\/\w+\/(\w+)/)||[])[1]||'datos',dia:0,rdia:0,q:'',rq:'',vc:'todas',vq:'',vf:false,ea:'entr',ej:'todas',eb:'todos',eq:'',gq:'',ptab:'resumen',pq:'',pe:'todos'};
@@ -408,13 +408,13 @@ const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','
 const mesName=k=>{const[y,m]=k.split('-');return MESES[m-1]+' '+y};
 const hoy=()=>new Date().toISOString().slice(0,10);
 const fdate=s=>s.split('-').reverse().join('/');
-const BLOQUES=[['movilidad','Movilidad'],['activacion','Activación'],['potencia','Potencia-Fuerza'],['auxiliares','Auxiliares'],['finalizador','Finalizador / HIIT']];
+const BLOQUES=[['movilidad','Movilidad'],['activacion','Activación'],['potencia','Potencia'],['fuerza','Fuerza / entrenamiento principal'],['finalizador','Finalizador / HIIT']];
 const BN=Object.fromEntries(BLOQUES);
 const get=id=>S.alumnos.find(a=>a.id===id)||(S.pacientes||[]).find(a=>a.id===id);
 const nc=o=>[o.apellido,o.nombre].filter(Boolean).join(", ");
 const edadA=a=>a.nac?String(calcEdad(a.nac)):(a.edad||"");
 const getP=id=>S.pacientes.find(p=>p.id===id);
-const diaVacio=n=>({nombre:n,movilidad:[],activacion:[],potencia:[],auxiliares:[],finalizador:[]});
+const diaVacio=n=>({nombre:n,movilidad:[],activacion:[],potencia:[],fuerza:[],finalizador:[]});
 const nuevaRutina=()=>({dias:[diaVacio('Día 1')]});
 const pagado=a=>!!a.pagos[mesKey()];
 const MN={efectivo:'Efectivo',transferencia:'Transferencia',otro:'Otro'};
@@ -1028,23 +1028,23 @@ function borrarEj(id){const i=S.ejercicios.findIndex(x=>x.id===id),x=S.ejercicio
 const POOL=`kine|movilidad|Cuello|Rotación cervical activa|2|10|Sentado y erguido, girá la cabeza hacia un lado sin elevar hombros, volvé al centro y cambiá de lado.
 kine|movilidad|Cuello|Inclinación lateral de cuello|2|10|Llevá la oreja hacia el hombro sin subirlo; suave, sin forzar con la mano.
 kine|activacion|Cuello|Retracción cervical (mentón adentro)|3|10|Acostado o sentado, llevá el mentón hacia atrás como haciendo doble mentón, sostené 5s.
-kine|auxiliares|Cuello|Isométrico cervical con mano|3|10s|Empujá la cabeza contra tu mano (frente, lados, nuca) sin que haya movimiento.
+kine|fuerza|Cuello|Isométrico cervical con mano|3|10s|Empujá la cabeza contra tu mano (frente, lados, nuca) sin que haya movimiento.
 kine|movilidad|Hombro|Péndulo de Codman|2|30s|Inclinado apoyando una mano, dejá colgar el brazo y hacé círculos chicos con el peso relajado.
 kine|movilidad|Hombro|Deslizamiento en pared (wall slide)|2|10|De cara a la pared con antebrazos apoyados, deslizá los brazos hacia arriba sin arquear la espalda.
 kine|movilidad|Hombro|Sleeper stretch|2|30s|De costado con el hombro abajo y codo a 90°, llevá suavemente el antebrazo hacia el piso (rotación interna).
 kine|activacion|Hombro|Rotación externa con banda|3|15|Codo pegado al cuerpo a 90°, abrí el antebrazo hacia afuera contra la banda y volvé lento.
 kine|activacion|Hombro|Retracción escapular (remo con banda)|3|15|Tirá de la banda juntando los omóplatos hacia atrás y abajo, sin encoger los hombros.
 kine|activacion|Hombro|Serrato: flexión de brazos con protracción|3|12|En posición de plancha, sin doblar codos, empujá el piso separando los omóplatos y volvé.
-kine|auxiliares|Hombro|Elevación en Y/T/W en prono|3|10|Boca abajo, levantá los brazos formando Y, T y W apretando los omóplatos, sin arquear la lumbar.
+kine|fuerza|Hombro|Elevación en Y/T/W en prono|3|10|Boca abajo, levantá los brazos formando Y, T y W apretando los omóplatos, sin arquear la lumbar.
 kine|movilidad|Codo|Flexo-extensión de codo asistida|2|15|Con la otra mano ayudá a doblar y estirar el codo hasta donde llegue sin dolor.
 kine|movilidad|Codo|Pronosupinación de antebrazo|2|15|Codo a 90° pegado al cuerpo, girá la palma hacia arriba y hacia abajo lento.
-kine|auxiliares|Codo|Excéntrico de extensores de muñeca (epicondilitis)|3|15|Antebrazo apoyado con palma abajo y mancuerna liviana: subí con la otra mano y bajá lento 4 segundos.
-kine|auxiliares|Codo|Flexión de muñeca con barra Flexbar|3|15|Sostené la barra de goma en vertical, girala con la mano libre y volvé lento a la posición inicial (técnica Tyler).
+kine|fuerza|Codo|Excéntrico de extensores de muñeca (epicondilitis)|3|15|Antebrazo apoyado con palma abajo y mancuerna liviana: subí con la otra mano y bajá lento 4 segundos.
+kine|fuerza|Codo|Flexión de muñeca con barra Flexbar|3|15|Sostené la barra de goma en vertical, girala con la mano libre y volvé lento a la posición inicial (técnica Tyler).
 kine|movilidad|Muñeca y mano|Círculos de muñeca|2|10|Con las manos entrelazadas o sueltas, hacé círculos amplios en ambos sentidos.
 kine|movilidad|Muñeca y mano|Deslizamiento de tendones|2|10|Pasá la mano por: recta, garra, puño completo, puño plano y vuelta, lento.
 kine|movilidad|Muñeca y mano|Estiramiento de flexores de muñeca|2|30s|Brazo extendido con la palma arriba; con la otra mano tirá de los dedos hacia abajo.
-kine|auxiliares|Muñeca y mano|Agarre con pelota blanda|3|15|Apretá una pelota blanda 3 segundos y soltá despacio.
-kine|auxiliares|Muñeca y mano|Paseo del granjero (farmer walk)|3|20m|Caminá con una carga pesada en cada mano, hombros atrás y core firme.
+kine|fuerza|Muñeca y mano|Agarre con pelota blanda|3|15|Apretá una pelota blanda 3 segundos y soltá despacio.
+kine|fuerza|Muñeca y mano|Paseo del granjero (farmer walk)|3|20m|Caminá con una carga pesada en cada mano, hombros atrás y core firme.
 kine|movilidad|Columna dorsal|Rotación torácica en cuadrupedia|2|10|En cuatro apoyos, una mano detrás de la nuca; girá abriendo el codo hacia el techo y volvé.
 kine|movilidad|Columna dorsal|Extensión torácica sobre foam roller|2|10|Acostado con el rodillo bajo la zona dorsal y manos en la nuca, extendé la espalda sobre el rodillo.
 kine|movilidad|Columna dorsal|Libro abierto (open book)|2|10|De costado con rodillas flexionadas, abrí el brazo de arriba hacia atrás siguiéndolo con la mirada.
@@ -1056,7 +1056,7 @@ kine|activacion|Columna lumbar|Bird-dog|3|10|En cuatro apoyos, estirá brazo y p
 kine|activacion|Columna lumbar|Dead bug|3|10|Boca arriba, brazos y rodillas arriba; bajá brazo y pierna contrarios sin que se despegue la lumbar del piso.
 kine|activacion|Columna lumbar|Plancha frontal|3|30s|Apoyá antebrazos y puntas de pies, cuerpo en línea recta, glúteos y abdomen firmes.
 kine|activacion|Columna lumbar|Plancha lateral|3|20s|De costado, apoyado en antebrazo, elevá la cadera hasta alinear cuerpo de hombro a tobillo.
-kine|auxiliares|Columna lumbar|Pallof press|3|12|De costado a una banda anclada, empujá las manos al frente y resistí que la banda te gire.
+kine|fuerza|Columna lumbar|Pallof press|3|12|De costado a una banda anclada, empujá las manos al frente y resistí que la banda te gire.
 kine|movilidad|Cadera|90-90 de cadera|2|8|Sentado con ambas piernas a 90° (una adelante, otra al costado), girá el torso hacia la pierna de adelante y cambiá de lado.
 kine|movilidad|Cadera|Estiramiento de flexores de cadera (caballero)|2|30s|En posición de caballero, apretá el glúteo de la pierna trasera y llevá la cadera adelante.
 kine|movilidad|Cadera|Mariposa (aductores)|2|30s|Sentado con plantas de pies juntas, dejá caer las rodillas a los costados con espalda recta.
@@ -1064,23 +1064,23 @@ kine|movilidad|Cadera|Paloma (piriforme/glúteo)|2|30s|Una pierna flexionada ade
 kine|activacion|Cadera|Puente de glúteo|3|15|Boca arriba con rodillas flexionadas, empujá con los talones y subí la cadera apretando glúteos 2s.
 kine|activacion|Cadera|Almeja (clamshell) con banda|3|15|De costado con rodillas flexionadas y banda sobre ellas, abrí la rodilla de arriba sin mover la pelvis.
 kine|activacion|Cadera|Caminata lateral con banda|3|12 pasos|Con banda en rodillas o tobillos y semi-sentadilla, dá pasos laterales manteniendo tensión.
-kine|auxiliares|Cadera|Elevación de pierna recta lateral|3|15|De costado, elevá la pierna estirada unos 30° sin rotar la cadera hacia atrás y bajá lento.
-kine|auxiliares|Cadera|Hip thrust|3|10|Con la espalda alta apoyada en un banco, empujá la barra o el peso hacia arriba con la cadera y apretá glúteos arriba.
+kine|fuerza|Cadera|Elevación de pierna recta lateral|3|15|De costado, elevá la pierna estirada unos 30° sin rotar la cadera hacia atrás y bajá lento.
+kine|fuerza|Cadera|Hip thrust|3|10|Con la espalda alta apoyada en un banco, empujá la barra o el peso hacia arriba con la cadera y apretá glúteos arriba.
 kine|movilidad|Rodilla|Flexión de rodilla deslizando talón|2|15|Boca arriba, deslizá el talón hacia la cola doblando la rodilla y volvé a estirar.
 kine|movilidad|Rodilla|Extensión pasiva con toalla bajo talón|2|60s|Sentado con el talón apoyado en una toalla enrollada, dejá que la rodilla baje hacia la extensión completa.
 kine|activacion|Rodilla|Cuádriceps isométrico (set de cuádriceps)|3|10s|Boca arriba con la pierna estirada, apretá el muslo empujando la rodilla contra el piso.
 kine|activacion|Rodilla|Elevación de pierna recta (SLR)|3|12|Boca arriba, con rodilla estirada y cuádriceps firme, subí la pierna hasta la altura de la otra rodilla.
 kine|activacion|Rodilla|Extensión terminal de rodilla con banda (TKE)|3|15|Con la banda detrás de la rodilla, pasá de rodilla semi-flexionada a estirada bloqueando con el cuádriceps.
-kine|auxiliares|Rodilla|Sentadilla en pared (isométrica)|3|30s|Espalda apoyada en la pared, bajá hasta unos 60-90° de rodilla y sostené.
-kine|auxiliares|Rodilla|Step-up lateral|3|10|Subí de costado a un cajón bajo controlando que la rodilla siga la línea del pie; bajá lento.
-kine|auxiliares|Rodilla|Curl femoral nórdico asistido|3|6|De rodillas con los pies sujetos, dejate caer hacia adelante lo más lento posible y ayudate con las manos.
+kine|fuerza|Rodilla|Sentadilla en pared (isométrica)|3|30s|Espalda apoyada en la pared, bajá hasta unos 60-90° de rodilla y sostené.
+kine|fuerza|Rodilla|Step-up lateral|3|10|Subí de costado a un cajón bajo controlando que la rodilla siga la línea del pie; bajá lento.
+kine|fuerza|Rodilla|Curl femoral nórdico asistido|3|6|De rodillas con los pies sujetos, dejate caer hacia adelante lo más lento posible y ayudate con las manos.
 kine|movilidad|Tobillo y pie|Círculos de tobillo|2|10|Sentado, con la pierna elevada, dibujá círculos grandes con el pie en ambos sentidos.
 kine|movilidad|Tobillo y pie|Dorsiflexión en pared (knee-to-wall)|2|10|A unos 10 cm de la pared, llevá la rodilla hacia la pared sin despegar el talón.
 kine|movilidad|Tobillo y pie|Estiramiento de gemelo en pared|2|30s|Pierna de atrás estirada con el talón apoyado, inclinate hacia la pared.
 kine|activacion|Tobillo y pie|Pie corto (short foot)|3|10|Sin encoger los dedos, acercá la base del dedo gordo al talón formando el arco del pie, sostené 5s.
 kine|activacion|Tobillo y pie|Alfabeto con el pie|2|1 vuelta|Sentado, dibujá las letras del abecedario en el aire moviendo solo el tobillo.
-kine|auxiliares|Tobillo y pie|Elevación de talones (gemelos)|3|15|De pie, subí en puntas de pie lento, pausa arriba y bajá en 3 segundos.
-kine|auxiliares|Tobillo y pie|Equilibrio monopodal|3|30s|Parate en una pierna con la rodilla levemente flexionada; para dificultar, cerrá los ojos o usá superficie inestable.
+kine|fuerza|Tobillo y pie|Elevación de talones (gemelos)|3|15|De pie, subí en puntas de pie lento, pausa arriba y bajá en 3 segundos.
+kine|fuerza|Tobillo y pie|Equilibrio monopodal|3|30s|Parate en una pierna con la rodilla levemente flexionada; para dificultar, cerrá los ojos o usá superficie inestable.
 entr|movilidad|Cadera|90-90 de cadera|2|8|Sentado con ambas piernas a 90°, girá de una pierna a la otra pasando por el centro sin usar las manos.
 entr|movilidad|Cadera|Sentadilla profunda con apoyo (goblet pry)|2|30s|Bajá a sentadilla profunda con un disco al pecho y empujá las rodillas hacia afuera con los codos.
 entr|movilidad|Hombro|Pasaje de palo (shoulder dislocates)|2|10|Con un palo o banda con agarre ancho, llevá los brazos de adelante hacia atrás con codos estirados.
@@ -1097,33 +1097,33 @@ entr|activacion|Glúteo|Puente de glúteo|3|15|Boca arriba, empujá con talones 
 entr|activacion|Glúteo|Caminata lateral con banda|3|12 pasos|Banda en rodillas, semi-sentadilla y pasos laterales continuos.
 entr|activacion|Hombro|Face pull con banda|3|15|Tirá la banda hacia la cara abriendo los codos y llevando las manos a los costados de la cabeza.
 entr|activacion|Hombro|Retracción escapular con banda|3|15|Tirá de la banda juntando los omóplatos sin encoger los hombros.
-entr|potencia|Pierna|Sentadilla con barra|4|6|Barra apoyada sobre la espalda alta, bajá con la espalda firme hasta romper paralelo y subí empujando el piso.
-entr|potencia|Pierna|Sentadilla goblet|3|10|Sostené una pesa al pecho, bajá con el torso erguido y rodillas hacia afuera.
-entr|potencia|Pierna|Peso muerto convencional|4|5|Barra sobre los pies; con la espalda neutra, empujá el piso y extendé cadera y rodillas a la vez.
-entr|potencia|Pierna|Peso muerto rumano|3|8|De pie con barra, llevá la cadera atrás con rodillas casi estiradas hasta sentir los isquios y volvé.
-entr|potencia|Pierna|Prensa de piernas|4|10|Sentado en la máquina, empujá la plataforma sin bloquear las rodillas y bajá controlado.
-entr|potencia|Pierna|Zancada caminando|3|10 por lado|Dá un paso largo, bajá la rodilla trasera casi al piso y empujá para pasar al siguiente paso.
-entr|potencia|Pierna|Sentadilla búlgara|3|8 por lado|Pie trasero apoyado en un banco; bajá en vertical con la pierna de adelante y subí empujando.
-entr|potencia|Pierna|Hip thrust con barra|4|8|Espalda alta en un banco, la barra sobre la cadera; empujá hacia arriba y apretá glúteos.
-entr|potencia|Pecho|Press de banca con barra|4|6|Acostado en banco, bajá la barra al pecho con codos a unos 45° y empujá hacia arriba.
-entr|potencia|Pecho|Press inclinado con mancuernas|3|8|En banco inclinado, empujá las mancuernas hacia arriba juntándolas arriba sin chocar.
-entr|potencia|Pecho|Flexiones de brazos|3|12|En plancha con manos al ancho de los hombros, bajá el pecho al piso con el cuerpo recto y empujá.
-entr|potencia|Espalda|Dominadas|4|6|Colgado de la barra, tirá hasta pasar el mentón llevando codos hacia las costillas y bajá controlado.
-entr|potencia|Espalda|Remo con barra|4|8|Torso inclinado con la espalda neutra, tirá la barra hacia el abdomen y bajá lento.
-entr|potencia|Espalda|Jalón al pecho|3|10|Sentado en la polea, tirá de la barra hasta la clavícula juntando omóplatos.
-entr|potencia|Hombro|Press militar con barra|4|6|De pie, empujá la barra desde los hombros hasta arriba de la cabeza con glúteos y abdomen firmes.
-entr|potencia|Hombro|Press con mancuernas sentado|3|8|Sentado con respaldo, empujá las mancuernas hacia arriba sin arquear la espalda.
-entr|auxiliares|Pierna|Curl femoral en máquina|3|12|Boca abajo, flexioná las rodillas llevando los talones a la cola y bajá lento.
-entr|auxiliares|Pierna|Extensión de cuádriceps|3|12|Sentado en máquina, estirá las rodillas hasta arriba y bajá controlado.
-entr|auxiliares|Pierna|Elevación de talones|4|15|Subí en puntas de pie con pausa arriba y bajá lento.
-entr|auxiliares|Hombro|Elevaciones laterales|3|12|Con mancuernas a los costados, elevá los brazos hasta la altura de los hombros con codos levemente flexionados.
-entr|auxiliares|Hombro|Pájaros (deltoides posterior)|3|12|Torso inclinado, abrí los brazos a los costados con mancuernas livianas.
-entr|auxiliares|Brazo|Curl de bíceps con mancuernas|3|10|De pie, flexioná los codos subiendo las mancuernas sin balancear el cuerpo.
-entr|auxiliares|Brazo|Extensión de tríceps en polea|3|12|Con codos pegados al cuerpo, empujá la cuerda o barra hacia abajo hasta estirar los brazos.
-entr|auxiliares|Brazo|Fondos en banco|3|10|Manos apoyadas en un banco detrás, bajá flexionando codos y subí empujando.
-entr|auxiliares|Core|Elevación de piernas colgado|3|10|Colgado de la barra, subí las piernas rectas o flexionadas controlando sin balanceo.
-entr|auxiliares|Core|Rueda abdominal|3|8|De rodillas, rodá hacia adelante con el abdomen firme y volvé sin que la cadera caiga.
-entr|auxiliares|Core|Paseo del granjero|3|20m|Caminá con una carga pesada en cada mano, torso erguido.
+entr|fuerza|Pierna|Sentadilla con barra|4|6|Barra apoyada sobre la espalda alta, bajá con la espalda firme hasta romper paralelo y subí empujando el piso.
+entr|fuerza|Pierna|Sentadilla goblet|3|10|Sostené una pesa al pecho, bajá con el torso erguido y rodillas hacia afuera.
+entr|fuerza|Pierna|Peso muerto convencional|4|5|Barra sobre los pies; con la espalda neutra, empujá el piso y extendé cadera y rodillas a la vez.
+entr|fuerza|Pierna|Peso muerto rumano|3|8|De pie con barra, llevá la cadera atrás con rodillas casi estiradas hasta sentir los isquios y volvé.
+entr|fuerza|Pierna|Prensa de piernas|4|10|Sentado en la máquina, empujá la plataforma sin bloquear las rodillas y bajá controlado.
+entr|fuerza|Pierna|Zancada caminando|3|10 por lado|Dá un paso largo, bajá la rodilla trasera casi al piso y empujá para pasar al siguiente paso.
+entr|fuerza|Pierna|Sentadilla búlgara|3|8 por lado|Pie trasero apoyado en un banco; bajá en vertical con la pierna de adelante y subí empujando.
+entr|fuerza|Pierna|Hip thrust con barra|4|8|Espalda alta en un banco, la barra sobre la cadera; empujá hacia arriba y apretá glúteos.
+entr|fuerza|Pecho|Press de banca con barra|4|6|Acostado en banco, bajá la barra al pecho con codos a unos 45° y empujá hacia arriba.
+entr|fuerza|Pecho|Press inclinado con mancuernas|3|8|En banco inclinado, empujá las mancuernas hacia arriba juntándolas arriba sin chocar.
+entr|fuerza|Pecho|Flexiones de brazos|3|12|En plancha con manos al ancho de los hombros, bajá el pecho al piso con el cuerpo recto y empujá.
+entr|fuerza|Espalda|Dominadas|4|6|Colgado de la barra, tirá hasta pasar el mentón llevando codos hacia las costillas y bajá controlado.
+entr|fuerza|Espalda|Remo con barra|4|8|Torso inclinado con la espalda neutra, tirá la barra hacia el abdomen y bajá lento.
+entr|fuerza|Espalda|Jalón al pecho|3|10|Sentado en la polea, tirá de la barra hasta la clavícula juntando omóplatos.
+entr|fuerza|Hombro|Press militar con barra|4|6|De pie, empujá la barra desde los hombros hasta arriba de la cabeza con glúteos y abdomen firmes.
+entr|fuerza|Hombro|Press con mancuernas sentado|3|8|Sentado con respaldo, empujá las mancuernas hacia arriba sin arquear la espalda.
+entr|fuerza|Pierna|Curl femoral en máquina|3|12|Boca abajo, flexioná las rodillas llevando los talones a la cola y bajá lento.
+entr|fuerza|Pierna|Extensión de cuádriceps|3|12|Sentado en máquina, estirá las rodillas hasta arriba y bajá controlado.
+entr|fuerza|Pierna|Elevación de talones|4|15|Subí en puntas de pie con pausa arriba y bajá lento.
+entr|fuerza|Hombro|Elevaciones laterales|3|12|Con mancuernas a los costados, elevá los brazos hasta la altura de los hombros con codos levemente flexionados.
+entr|fuerza|Hombro|Pájaros (deltoides posterior)|3|12|Torso inclinado, abrí los brazos a los costados con mancuernas livianas.
+entr|fuerza|Brazo|Curl de bíceps con mancuernas|3|10|De pie, flexioná los codos subiendo las mancuernas sin balancear el cuerpo.
+entr|fuerza|Brazo|Extensión de tríceps en polea|3|12|Con codos pegados al cuerpo, empujá la cuerda o barra hacia abajo hasta estirar los brazos.
+entr|fuerza|Brazo|Fondos en banco|3|10|Manos apoyadas en un banco detrás, bajá flexionando codos y subí empujando.
+entr|fuerza|Core|Elevación de piernas colgado|3|10|Colgado de la barra, subí las piernas rectas o flexionadas controlando sin balanceo.
+entr|fuerza|Core|Rueda abdominal|3|8|De rodillas, rodá hacia adelante con el abdomen firme y volvé sin que la cadera caiga.
+entr|fuerza|Core|Paseo del granjero|3|20m|Caminá con una carga pesada en cada mano, torso erguido.
 entr|finalizador|Metabólico|Burpees|4|30"|Desde parado, bajá al piso en plancha, hacé una flexión, volvé de un salto a cuclillas y terminá con un salto vertical.
 entr|finalizador|Metabólico|Swing con kettlebell|5|20|Con la pesa entre las piernas y la espalda neutra, empujá la cadera adelante para lanzar la pesa a la altura del pecho y volvé.
 entr|finalizador|Metabólico|Battle ropes (ondas alternadas)|6|20"|Con las rodillas semiflexionadas, subí y bajá los brazos alternando para hacer ondas en las sogas.
@@ -1334,9 +1334,8 @@ const GLOS_BASE=[
  ["Repetición (rep)","Cada vez que se completa el movimiento de un ejercicio."],
  ["Movilidad","Ejercicios para ganar o mantener rango de movimiento en las articulaciones. Es el primer bloque de la rutina."],
  ["Activación","Ejercicios livianos para activar músculos (core, glúteo, escápulas) antes del trabajo principal."],
- ["Potencia","Capacidad de generar fuerza rápido: saltos, lanzamientos, cargadas. Pocas repeticiones y máxima velocidad."],
- ["Fuerza","Capacidad de mover cargas pesadas: sentadilla, peso muerto, press. Pocas repeticiones con carga alta."],
- ["Auxiliares","Ejercicios complementarios al bloque de potencia-fuerza: refuerzan músculos y zonas débiles, con más repeticiones y menos carga."]
+ ["Potencia","Bloque opcional: capacidad de generar fuerza rápido (saltos, lanzamientos, cargadas), con pocas repeticiones y máxima velocidad."],
+ ["Fuerza / entrenamiento principal","Bloque central de la rutina: ejercicios con carga para ganar fuerza (sentadilla, peso muerto, press, remos) y el trabajo complementario de cada zona."]
 ];
 function renderGlosario(){
   const q=ui.gq.toLowerCase();
@@ -1375,7 +1374,7 @@ function cargarGlosBase(){
 }
 
 /* ====== EXPORTAR ====== */
-const BCOL={movilidad:'#10b981',activacion:'#06b6d4',potencia:'#2563eb',auxiliares:'#6366f1',finalizador:'#f97316'};
+const BCOL={movilidad:'#10b981',activacion:'#06b6d4',potencia:'#8b5cf6',fuerza:'#2563eb',finalizador:'#f97316'};
 const LOGO_SVG='<svg viewBox="-72 -72 144 144"><circle r="66" fill="none" stroke="#2563eb" stroke-width="9"/><rect x="-15" y="-48" width="26" height="12" rx="5" fill="#2563eb"/><rect x="-19" y="-31" width="30" height="12" rx="5" fill="#2563eb"/><rect x="-21" y="-14" width="32" height="12" rx="5" fill="#1f7fd0"/><rect x="-20" y="3" width="32" height="12" rx="5" fill="#1f9bb0"/><rect x="-16" y="20" width="30" height="12" rx="5" fill="#10b981"/><rect x="-11" y="37" width="26" height="12" rx="5" fill="#10b981"/></svg>';
 function pdfRutina(id){
   const a=get(id),R=a.rutina,n=R.dias.length,cols=Math.min(n,3);
@@ -1550,7 +1549,7 @@ function cambiarTema(){
 }
 mq.addEventListener('change',aplicarTema);aplicarTema();
 /* ====== AVISO DE VERSIÓN NUEVA ====== */
-const BUILD='2026-12-09e';
+const BUILD='2026-12-10a';
 async function buscarVersion(){
   try{
     const t=await (await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text();
