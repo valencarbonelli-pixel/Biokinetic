@@ -403,7 +403,8 @@ function backupDia(){
   try{
     const d=ldate();if(localStorage.getItem('gym_bkdia')===d||cnt(S)===0)return;
     const js=JSON.stringify(S),p=cloud.ref.parent;
-    Promise.all([p.doc('bk_'+new Date().getDay()).set({json:js,updated:Date.now(),f:d}),p.doc('bm_'+d.slice(0,7)).set({json:js,updated:Date.now(),f:d})])
+    const ant=new Date();ant.setDate(ant.getDate()-45);const ids=ant.getFullYear()+'-'+String(ant.getMonth()+1).padStart(2,'0')+'-'+String(ant.getDate()).padStart(2,'0');
+    Promise.all([p.doc('bd_'+d).set({json:js,updated:Date.now(),f:d}),p.doc('bd_'+ids).delete().catch(()=>{}),p.doc('bk_'+new Date().getDay()).set({json:js,updated:Date.now(),f:d}),p.doc('bm_'+d.slice(0,7)).set({json:js,updated:Date.now(),f:d})])
       .then(()=>localStorage.setItem('gym_bkdia',d)).catch(()=>{});
   }catch(e){}
 }
@@ -833,7 +834,7 @@ async function abrirRecuperar(){
   const add=(label,txt,fecha)=>{try{const d=typeof txt==='string'?JSON.parse(txt):txt;if(d&&Array.isArray(d.alumnos))f.push({label,d,fecha})}catch(e){}};
   add('Copia automática de este dispositivo',localStorage.getItem(KEY+'_backup'));
   add('Datos guardados en este dispositivo',localStorage.getItem(KEY));
-  try{const q=await cloud.ref.parent.get();q.forEach(doc=>{if(doc.id.startsWith('bk_')){const x=doc.data();add('Copia diaria en la nube'+(x.f?' ('+fdate(x.f)+')':''),x.json,x.f)}})}catch(e){}
+  try{const q=await cloud.ref.parent.get();q.forEach(doc=>{if(doc.id.startsWith('bk_')||doc.id.startsWith('bd_')){const x=doc.data();if(doc.id.startsWith('bk_')&&x.f&&q.docs.some(o=>o.id==='bd_'+x.f))return;add('Copia diaria en la nube'+(x.f?' ('+fdate(x.f)+')':''),x.json,x.f)}})}catch(e){}
   ui.rec=f;
   dlg.innerHTML=`<h3 style="margin-top:0">🛟 Recuperar datos</h3>
   <p class="sub">Si algo se borró, acá aparecen las copias que quedaron. Elegí la que tenga tus datos y tocá Restaurar.</p>
@@ -1862,7 +1863,7 @@ function cambiarTema(){
 }
 mq.addEventListener('change',aplicarTema);aplicarTema();
 /* ====== AVISO DE VERSIÓN NUEVA ====== */
-const BUILD='2026-12-19f';
+const BUILD='2026-12-19g';
 async function buscarVersion(){
   try{
     const t=await (await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text();
