@@ -115,6 +115,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   #print th,#print td{border:1px solid #999;padding:4px 6px;text-align:left}
   #print th{background:#eee}
   #print .meta{color:#444;margin-bottom:6px}
+}
 #print .pw{font-family:Inter,system-ui,sans-serif;color:#0b1226;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #print .ptop{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 #print .plogo svg{width:34px;height:34px;display:block}
@@ -127,7 +128,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 #print .pd{border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}
 #print .ph{background:#2563eb;color:#fff;text-align:center;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px;font-size:13px}
 #print .pb2{break-inside:avoid;border-top:1px solid #cbd5e1}
-#print .pbh{background:color-mix(in srgb,var(--c) 16%,#fff);color:#0b1226;border-left:5px solid var(--c);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px}
+#print .pbh{background:var(--cl);color:#0b1226;border-left:5px solid var(--c);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px}
 #print .pe{display:flex;gap:7px;padding:4px 8px;border-top:1px solid #eef2f7;break-inside:avoid;font-size:11.5px}
 #print .pl{color:var(--c);min-width:16px}
 #print .pn{font-weight:600}#print .pr{font-weight:700;color:#2563eb}#print .pk{color:#059669;font-weight:700}
@@ -142,7 +143,6 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 #print .pfs{border:1px solid #cbd5e1;border-radius:6px;margin-top:10px;overflow:hidden;break-inside:avoid}
 #print .pfr{padding:5px 10px;border-top:1px solid #eef2f7;font-size:11.5px;white-space:pre-wrap}
 #print .pfr b{display:block;color:#475569;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em}
-}
 #bnav{display:none}
 details.fs{border-top:1px solid var(--line);padding:4px 0}
 details.fs>summary{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 0;list-style:none}
@@ -546,6 +546,7 @@ function renderRutinaVista(a){
   ${total?BLOQUES.map(bloque).join(''):`<div class="empty card">Este día todavía no tiene ejercicios.<br><br><button class="acc sm" onclick="location.hash='#/a/${a.id}/rutina'">Armar la rutina</button></div>`}
   <div class="card"><div class="row">
     <button class="acc" onclick="pdfRutina('${a.id}')">📄 PDF</button>
+    <button class="sec" onclick="pdfRutina('${a.id}','share')">📤 Compartir PDF</button>
     <button class="ok" onclick="csvRutina('${a.id}')">📊 Hoja de cálculo</button>
     ${a.tel?`<button class="sec" onclick="wsp('${a.id}')">💬 WhatsApp</button>`:''}</div></div>`;
 }
@@ -940,6 +941,7 @@ function tabRutina(a){
   <div class="card"><b>Enviar rutina</b>
     <div class="row" style="margin-top:8px">
       <button class="acc" onclick="pdfRutina('${a.id}')">📄 PDF</button>
+      <button class="sec" onclick="pdfRutina('${a.id}','share')">📤 Compartir PDF</button>
       <button class="ok" onclick="csvRutina('${a.id}')">📊 Hoja de cálculo</button>
       ${a.tel?`<button class="sec" onclick="wsp('${a.id}')">💬 WhatsApp</button>`:''}
     </div>
@@ -1436,7 +1438,7 @@ function pdfFicha(id){
     if(s.id==='plan'&&c.consent)b+=`<div class="pfr"><b>Consentimiento informado</b>Firmado${c.consentF?' el '+fdate(c.consentF):''}</div>`;
     return b?`<div class="pfs"><div class="ph">${s.t.replace(/^\d · /,'')}</div>${b}</div>`:''}).join('');
   document.getElementById('print').innerHTML=`<style>@page{size:A4 portrait;margin:11mm}</style><div class="pw">
-   <div class="ptop"><span class="plogo">${LOGO_SVG}</span><span class="pbrand">BIOKINETIC</span><span class="pslog">Ficha kinésica</span></div>
+   <div class="ptop"><span class="plogo">${LOGO_SVG.replace('<svg ','<svg width="34" height="34" ')}</span><span class="pbrand">BIOKINETIC</span><span class="pslog">Ficha kinésica</span></div>
    <div class="ptit">${esc(p.nombre)} ${esc(p.apellido)}</div>
    <div class="pobj">${[ed?ed+' años':'',p.dni?'DNI '+p.dni:'',p.os&&p.os.nombre?p.os.nombre+(p.os.afiliado?' · afiliado '+p.os.afiliado:''):'Particular',p.ocupacion||''].filter(Boolean).map(esc).join(' · ')}</div>
    ${secs||'<p>Ficha sin datos cargados.</p>'}
@@ -1687,11 +1689,35 @@ function cargarGlosBase(){
 
 /* ====== EXPORTAR ====== */
 const BCOL={movilidad:'#10b981',activacion:'#06b6d4',potencia:'#8b5cf6',fuerza:'#2563eb',finalizador:'#f97316'};
+const BCL=Object.fromEntries(Object.entries(BCOL).map(([k,h])=>[k,'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*.16+255*.84).toString(16).padStart(2,'0')).join('')]));
 const LOGO_SVG='<svg viewBox="-72 -72 144 144"><circle r="66" fill="none" stroke="#2563eb" stroke-width="9"/><rect x="-15" y="-48" width="26" height="12" rx="5" fill="#2563eb"/><rect x="-19" y="-31" width="30" height="12" rx="5" fill="#2563eb"/><rect x="-21" y="-14" width="32" height="12" rx="5" fill="#1f7fd0"/><rect x="-20" y="3" width="32" height="12" rx="5" fill="#1f9bb0"/><rect x="-16" y="20" width="30" height="12" rx="5" fill="#10b981"/><rect x="-11" y="37" width="26" height="12" rx="5" fill="#10b981"/></svg>';
-async function pdfRutina(id){
-  try{await _pdfRutina(id)}catch(e){console.error(e);toast('No pude armar el PDF: '+(e&&e.message||e))}
+async function _pdfShare(a){
+  toast('Armando el PDF…');
+  if(!window.html2canvas)await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+  if(!window.jspdf)await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+  const box=document.getElementById('print'),oldCss=box.style.cssText;
+  const ponerW=w=>{box.style.cssText='display:block;width:'+w+'px;background:#fff;font-size:12px'};
+  let W=900;ponerW(W);await new Promise(r=>setTimeout(r,300));
+  for(let k=0;k<8&&W<2100;k++){if(W/box.offsetHeight>=1.43)break;W=Math.round(W*1.12);ponerW(W);await new Promise(r=>setTimeout(r,60))}
+  try{
+    const nm='Rutina '+a.nombre+' '+a.apellido+'.pdf';
+    const cv=await html2canvas(box,{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0});
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+    const pw=297,ph=210,m=5;let w=pw-2*m,h=w*cv.height/cv.width;
+    if(h>ph-2*m){h=ph-2*m;w=h*cv.width/cv.height}
+    pdf.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',(pw-w)/2,m,w,h);
+    const blob=pdf.output('blob');window._pdfBlob=blob;
+    const f=new File([blob],nm,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:nm})}
+      catch(e){if(e&&e.name!=='AbortError')toast('PDF listo',()=>navigator.share({files:[f],title:nm}).catch(()=>{}),'Compartir',60000)}
+    }else{descargar(blob,nm,'application/pdf');toast('PDF descargado: buscalo en Descargas y envialo por WhatsApp')}
+  }finally{box.style.cssText=oldCss}
 }
-async function _pdfRutina(id){
+async function pdfRutina(id,modo){
+  try{await _pdfRutina(id,modo)}catch(e){console.error(e);toast('No pude armar el PDF: '+(e&&e.message||e))}
+}
+async function _pdfRutina(id,modo){
   const a=get(id),R=a.rutina;
   R.dias.forEach(d=>BLOQUES.forEach(([b])=>{if(!Array.isArray(d[b]))d[b]=[]}));
   const n=R.dias.length,cols=Math.max(1,Math.min(n,3));
@@ -1700,7 +1726,7 @@ async function _pdfRutina(id){
   const txt=R.dias.map(d=>BLOQUES.map(([b])=>d[b].map(e=>[e.nombre,e.notas,e.series,e.reps].join(' ')).join(' ')).join(' ')).join(' ')+' '+(R.nota||'');
   const glo=(S.glosario||[]).filter(g=>g.termino&&new RegExp('(^|[^\\p{L}])'+g.termino.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','iu').test(txt));
   const ej=(e,l)=>`<div class="pe"><b class="pl">${l}</b>${(()=>{const i=libImg(e);return i&&IMG.m[i]?`<img class="pim" src="${IMG.m[i]}">`:''})()}<div class="pt"><span class="pn">${esc(e.nombre)}</span>${(e.series||e.reps)?` <span class="pr">${esc(e.series?e.series+' × ':'')}${esc(e.reps)}</span>`:''}${e.kg?` <span class="pk">${esc(e.kg)} kg</span>`:''}${e.notas?`<div class="ps">${esc(e.notas)}</div>`:''}${e.desc?`<div class="ps i">${esc(e.desc)}</div>`:''}</div></div>`;
-  const dia=d=>`<div class="pd"><div class="ph">${esc(d.nombre)}</div>${BLOQUES.map(([b,l])=>d[b].length?`<div class="pb2" style="--c:${BCOL[b]}"><div class="pbh">${l}</div>${(()=>{const L=lbls(d[b]);return d[b].map((e,i)=>ej(e,L[i])).join('')})()}</div>`:'').join('')}</div>`;
+  const dia=d=>`<div class="pd"><div class="ph">${esc(d.nombre)}</div>${BLOQUES.map(([b,l])=>d[b].length?`<div class="pb2" style="--c:${BCOL[b]};--cl:${BCL[b]}"><div class="pbh">${l}</div>${(()=>{const L=lbls(d[b]);return d[b].map((e,i)=>ej(e,L[i])).join('')})()}</div>`:'').join('')}</div>`;
   document.getElementById('print').innerHTML=`<style>@page{size:A4 landscape;margin:9mm}</style>
   <div class="pw">
    <div class="ptop"><span class="plogo">${LOGO_SVG}</span><span class="pbrand">BIOKINETIC</span><span class="pslog">Mejor en movimiento</span></div>
@@ -1711,6 +1737,7 @@ async function _pdfRutina(id){
    ${glo.length?`<div class="pglo"><div class="ph">Glosario</div><div class="pglc">${glo.map(g=>`<div><b>${esc(g.termino)}</b> = <i>${esc(g.definicion)}</i></div>`).join('')}</div></div>`:''}
    <div class="pfoot">Biokinetic · Mejor en movimiento · ${fdate(hoy())}</div>
   </div>`;
+  if(modo==='share')return await _pdfShare(a);
   setTimeout(()=>window.print(),150);
 }
 function csvRutina(id){
@@ -1868,7 +1895,7 @@ function cambiarTema(){
 }
 mq.addEventListener('change',aplicarTema);aplicarTema();
 /* ====== AVISO DE VERSIÓN NUEVA ====== */
-const BUILD='2026-12-28a';
+const BUILD='2026-12-28b';
 async function buscarVersion(){
   try{
     const t=await (await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text();
