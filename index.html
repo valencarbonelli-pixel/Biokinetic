@@ -1689,8 +1689,13 @@ function cargarGlosBase(){
 const BCOL={movilidad:'#10b981',activacion:'#06b6d4',potencia:'#8b5cf6',fuerza:'#2563eb',finalizador:'#f97316'};
 const LOGO_SVG='<svg viewBox="-72 -72 144 144"><circle r="66" fill="none" stroke="#2563eb" stroke-width="9"/><rect x="-15" y="-48" width="26" height="12" rx="5" fill="#2563eb"/><rect x="-19" y="-31" width="30" height="12" rx="5" fill="#2563eb"/><rect x="-21" y="-14" width="32" height="12" rx="5" fill="#1f7fd0"/><rect x="-20" y="3" width="32" height="12" rx="5" fill="#1f9bb0"/><rect x="-16" y="20" width="30" height="12" rx="5" fill="#10b981"/><rect x="-11" y="37" width="26" height="12" rx="5" fill="#10b981"/></svg>';
 async function pdfRutina(id){
-  const a=get(id),R=a.rutina,n=R.dias.length,cols=Math.min(n,3);
-  const _ids=new Set();R.dias.forEach(d=>BLOQUES.forEach(([b])=>d[b].forEach(e=>{const i=libImg(e);if(i)_ids.add(i)})));await Promise.all([..._ids].map(imgGet));
+  try{await _pdfRutina(id)}catch(e){console.error(e);toast('No pude armar el PDF: '+(e&&e.message||e))}
+}
+async function _pdfRutina(id){
+  const a=get(id),R=a.rutina;
+  R.dias.forEach(d=>BLOQUES.forEach(([b])=>{if(!Array.isArray(d[b]))d[b]=[]}));
+  const n=R.dias.length,cols=Math.max(1,Math.min(n,3));
+  const _ids=new Set();R.dias.forEach(d=>BLOQUES.forEach(([b])=>d[b].forEach(e=>{const i=libImg(e);if(i)_ids.add(i)})));await conTope(Promise.all([..._ids].map(imgGet)),4000).catch(()=>0);
   const obj=a.objetivos||(a.cl&&a.cl.obj)||'';
   const txt=R.dias.map(d=>BLOQUES.map(([b])=>d[b].map(e=>[e.nombre,e.notas,e.series,e.reps].join(' ')).join(' ')).join(' ')).join(' ')+' '+(R.nota||'');
   const glo=(S.glosario||[]).filter(g=>g.termino&&new RegExp('(^|[^\\p{L}])'+g.termino.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','iu').test(txt));
@@ -1717,7 +1722,7 @@ function csvRutina(id){
 }
 function wsp(id){
   const a=get(id),t=[`Hola ${a.nombre}! Tu rutina en Biokinetic:`];
-  a.rutina.dias.forEach(d=>{t.push('',`*${d.nombre}*`);BLOQUES.forEach(([b,l])=>{if(d[b].length){t.push(`_${l}_`);d[b].forEach(e=>t.push(`• ${e.nombre} ${e.series?e.series+'x':''}${e.reps}${e.kg?' – '+e.kg+' kg':''}${e.notas?' ('+e.notas+')':''}`))}})});
+  a.rutina.dias.forEach(d=>{t.push('',`*${d.nombre}*`);BLOQUES.forEach(([b,l])=>{if((d[b]||[]).length){t.push(`_${l}_`);d[b].forEach(e=>t.push(`• ${e.nombre} ${e.series?e.series+'x':''}${e.reps}${e.kg?' – '+e.kg+' kg':''}${e.notas?' ('+e.notas+')':''}`))}})});
   window.open('https://wa.me/'+a.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(t.join('\n')),'_blank');
 }
 function descargar(txt,name,type){
@@ -1863,7 +1868,7 @@ function cambiarTema(){
 }
 mq.addEventListener('change',aplicarTema);aplicarTema();
 /* ====== AVISO DE VERSIÓN NUEVA ====== */
-const BUILD='2026-12-19g';
+const BUILD='2026-12-28a';
 async function buscarVersion(){
   try{
     const t=await (await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text();
